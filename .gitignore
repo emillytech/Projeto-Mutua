@@ -1,0 +1,14 @@
+# Arquivos gerados pelo Maven e pelo Node
+target/
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Configuração exclusiva da sua máquina
+application-local.properties
+
+# Pasta reservada para dados locais e backups
+dados-locais/
