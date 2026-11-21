@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import com.mutua.backend.dto.ParticipacaoRespostaRequest;
 import com.mutua.backend.dto.ParticipacaoAtualizacaoRequest;
+import com.mutua.backend.repository.ContribuicaoRepository;
 
 @Service
 public class ParticipacaoService {
@@ -23,15 +24,18 @@ public class ParticipacaoService {
     private final ParticipacaoRepository participacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ProjetoRepository projetoRepository;
+    private final ContribuicaoRepository contribuicaoRepository;
 
     public ParticipacaoService(
             ParticipacaoRepository participacaoRepository,
             UsuarioRepository usuarioRepository,
-            ProjetoRepository projetoRepository) {
+            ProjetoRepository projetoRepository,
+            ContribuicaoRepository contribuicaoRepository) {
 
         this.participacaoRepository = participacaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.projetoRepository = projetoRepository;
+        this.contribuicaoRepository = contribuicaoRepository;
     }
 
     @Transactional
@@ -142,17 +146,43 @@ public class ParticipacaoService {
         });
     }
 
+    
     @Transactional
     public boolean excluir(Integer id) {
 
-        if (!participacaoRepository.existsById(id)) {
-             return false;
+        Participacao participacao = participacaoRepository
+                .findById(id)
+                .orElse(null);
+
+        if (participacao == null) {
+            return false;
         }
 
-        participacaoRepository.deleteById(id);
+        Integer idCriador = participacao.getProjeto()
+                .getUsuario().getId();
+
+        Integer idParticipante = participacao.getUsuario().getId();
+
+        // Impede a exclusão do criador do projeto
+        if (idCriador.equals(idParticipante)) {
+            throw new ResponseStatusException(
+                   HttpStatus.CONFLICT,
+                   "A participação do criador não pode ser excluída"
+            );
+        }
+
+        // Preserva participações que possuem contribuições
+        if (contribuicaoRepository.existsByParticipacao_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A participação possui contribuições e não pode ser excluída"
+            );
+        }
+
+        participacaoRepository.delete(participacao);
+
         return true;
     }
-
 
     private ParticipacaoResponse converterParaResponse(Participacao participacao) {
 

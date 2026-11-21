@@ -8,15 +8,27 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.mutua.backend.repository.ProjetoRepository;
+import com.mutua.backend.repository.ParticipacaoRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final ProjetoRepository projetoRepository;
+    private final ParticipacaoRepository participacaoRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(
+           UsuarioRepository usuarioRepository,
+           ProjetoRepository projetoRepository,
+           ParticipacaoRepository participacaoRepository) {
+
         this.usuarioRepository = usuarioRepository;
+        this.projetoRepository = projetoRepository;
+        this.participacaoRepository = participacaoRepository;
     }
+
 
     public List<Usuario> listarTodos() {
         return usuarioRepository.findAll();
@@ -61,13 +73,33 @@ public class UsuarioService {
         });
     }
 
+    @Transactional
     public boolean excluir(Integer id) {
+
         if (!usuarioRepository.existsById(id)) {
             return false;
         }
+
+        // Impede excluir quem criou projetos
+        if (projetoRepository.existsByUsuario_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O usuário possui projetos e não pode ser excluído"
+            );
+        }
+
+        // Impede excluir quem participa de projetos
+        if (participacaoRepository.existsByUsuario_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O usuário possui participações e não pode ser excluído"
+            );
+        }
+
         usuarioRepository.deleteById(id);
+
         return true;
-}
+    }
 
 
 }
