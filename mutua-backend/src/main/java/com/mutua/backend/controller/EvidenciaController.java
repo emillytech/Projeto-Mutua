@@ -1,0 +1,76 @@
+
+package com.mutua.backend.controller;
+
+import com.mutua.backend.dto.EvidenciaCadastroRequest;
+import com.mutua.backend.dto.EvidenciaResponse;
+import com.mutua.backend.service.EvidenciaService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import com.mutua.backend.dto.EvidenciaAtualizacaoRequest;
+
+@RestController
+@RequestMapping("/evidencias")
+public class EvidenciaController {
+
+    private final EvidenciaService evidenciaService;
+
+    public EvidenciaController(EvidenciaService evidenciaService) {
+        this.evidenciaService = evidenciaService;
+    }
+
+    @PostMapping
+    public ResponseEntity<EvidenciaResponse> cadastrar(
+            @Valid @RequestBody EvidenciaCadastroRequest dados) {
+
+        EvidenciaResponse evidencia =
+                evidenciaService.cadastrar(dados);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(evidencia);
+    }
+
+    @GetMapping
+    public List<EvidenciaResponse> listarTodos() {
+
+        return evidenciaService.listarTodos();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EvidenciaResponse> buscarPorId(
+            @PathVariable Integer id) {
+
+        return ResponseEntity.of(
+            evidenciaService.buscarPorId(id)
+        );
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<EvidenciaResponse> atualizar(
+            @PathVariable Integer id,
+            @Valid @RequestBody EvidenciaAtualizacaoRequest dados) {
+
+        return ResponseEntity.of(
+               evidenciaService.atualizar(id, dados)
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+
+        boolean excluida = evidenciaService.excluir(id);
+
+        if (!excluida) {
+            return ResponseEntity.notFound().build();
+        } 
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+}

@@ -79,6 +79,7 @@ CREATE TABLE EVIDENCIA (
     titulo VARCHAR(150) NOT NULL,
     url VARCHAR(1000) NOT NULL,
     descricao VARCHAR(300),
+    excluidaEm DATETIME NULL,
 
     CONSTRAINT fk_evidencia_contribuicao
         FOREIGN KEY (idCONTRIBUICAO)
