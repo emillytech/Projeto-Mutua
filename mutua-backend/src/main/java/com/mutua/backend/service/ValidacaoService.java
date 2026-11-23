@@ -25,173 +25,179 @@ import java.util.Optional;
 @Service
 public class ValidacaoService {
 
-    private final ValidacaoRepository validacaoRepository;
-    private final ContribuicaoRepository contribuicaoRepository;
-    private final ParticipacaoRepository participacaoRepository;
-    private final UsuarioRepository usuarioRepository;
+        private final ValidacaoRepository validacaoRepository;
+        private final ContribuicaoRepository contribuicaoRepository;
+        private final ParticipacaoRepository participacaoRepository;
+        private final UsuarioRepository usuarioRepository;
 
-    public ValidacaoService(
-            ValidacaoRepository validacaoRepository,
-            ContribuicaoRepository contribuicaoRepository,
-            ParticipacaoRepository participacaoRepository,
-            UsuarioRepository usuarioRepository) {
+        public ValidacaoService(
+                        ValidacaoRepository validacaoRepository,
+                        ContribuicaoRepository contribuicaoRepository,
+                        ParticipacaoRepository participacaoRepository,
+                        UsuarioRepository usuarioRepository) {
 
-        this.validacaoRepository = validacaoRepository;
-        this.contribuicaoRepository = contribuicaoRepository;
-        this.participacaoRepository = participacaoRepository;
-        this.usuarioRepository = usuarioRepository;
-    }
-
-    @Transactional
-    public ValidacaoResponse cadastrar(ValidacaoCadastroRequest dados) {
-
-        Contribuicao contribuicao = contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(dados.idContribuicao())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Contribuição não encontrada ou excluída"));
-
-        Usuario validador = usuarioRepository
-                .findById(dados.idUsuario())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado"));
-
-        Integer idAutor = contribuicao.getParticipacao()
-                .getUsuario().getId();
-
-        if (idAutor.equals(validador.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O autor não pode validar a própria contribuição");
+                this.validacaoRepository = validacaoRepository;
+                this.contribuicaoRepository = contribuicaoRepository;
+                this.participacaoRepository = participacaoRepository;
+                this.usuarioRepository = usuarioRepository;
         }
 
-        Integer idProjeto = contribuicao.getParticipacao()
-                .getProjeto().getId();
+        @Transactional
+        public ValidacaoResponse cadastrar(ValidacaoCadastroRequest dados) {
 
-        boolean participanteAceito = participacaoRepository
-                .findByProjeto_Id(idProjeto)
-                .stream()
-                .anyMatch(participacao -> participacao.getUsuario().getId().equals(validador.getId())
-                        && "ACEITA".equals(participacao.getStatus()));
+                Contribuicao contribuicao = contribuicaoRepository
+                                .findByIdAndExcluidaEmIsNull(dados.idContribuicao())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Contribuição não encontrada ou excluída"));
 
-        if (!participanteAceito) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O validador precisa participar do projeto com status ACEITA");
-        }
-
-        Integer revisaoAtual = contribuicao.getRevisao();
-
-        boolean jaValidou = validacaoRepository
-                .existsByContribuicao_IdAndUsuario_IdAndRevisaoContribuicao(
-                        contribuicao.getId(),
-                        validador.getId(),
-                        revisaoAtual);
-
-        if (jaValidou) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O usuário já validou esta revisão");
-        }
-
-        Validacao validacao = new Validacao();
-
-        validacao.setContribuicao(contribuicao);
-        validacao.setUsuario(validador);
-        validacao.setRevisaoContribuicao(revisaoAtual);
-        validacao.setDataValidacao(LocalDateTime.now());
-        validacao.setRevogadaEm(null);
-
-        Validacao salva = validacaoRepository.save(validacao);
-
-        return new ValidacaoResponse(
-                salva.getId(),
-                salva.getContribuicao().getId(),
-                salva.getUsuario().getId(),
-                salva.getRevisaoContribuicao(),
-                salva.getDataValidacao(),
-                salva.getRevogadaEm());
-    }
-
-    @Transactional(readOnly = true)
-    public List<ValidacaoResponse> listarTodos() {
-
-        return validacaoRepository.findAll()
-                .stream()
-                .map(this::converterParaResponse)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<ValidacaoResponse> buscarPorId(Integer id) {
-
-        return validacaoRepository.findById(id)
-                .map(this::converterParaResponse);
-    }
-
-    @Transactional(readOnly = true)
-    public List<ValidacaoResponse> listarPorContribuicao(
-            Integer idContribuicao) {
-
-        return validacaoRepository
-                .findByContribuicao_Id(idContribuicao)
-                .stream()
-                .map(this::converterParaResponse)
-                .toList();
-    }
-
-    @Transactional
-    public Optional<ValidacaoResponse> revogar(
-            Integer id, Integer idUsuario) {
-
-        return validacaoRepository.findById(id)
-                .map(validacao -> {
-
-                    if (!validacao.getUsuario().getId().equals(idUsuario)) {
+                if (!"SUBMETIDA".equals(contribuicao.getSituacao())) {
                         throw new ResponseStatusException(
-                                HttpStatus.FORBIDDEN,
-                                "Somente o autor da validação pode revogá-la");
-                    }
+                                        HttpStatus.CONFLICT,
+                                        "A contribuição precisa estar submetida para receber validações");
+                }
 
-                    if (validacao.getRevogadaEm() != null) {
+                Usuario validador = usuarioRepository
+                                .findById(dados.idUsuario())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Usuário não encontrado"));
+
+                Integer idAutor = contribuicao.getParticipacao()
+                                .getUsuario().getId();
+
+                if (idAutor.equals(validador.getId())) {
                         throw new ResponseStatusException(
-                                HttpStatus.CONFLICT,
-                                "Esta validação já foi revogada");
-                    }
+                                        HttpStatus.CONFLICT,
+                                        "O autor não pode validar a própria contribuição");
+                }
 
-                    validacao.setRevogadaEm(LocalDateTime.now());
+                Integer idProjeto = contribuicao.getParticipacao()
+                                .getProjeto().getId();
 
-                    Validacao atualizada = validacaoRepository.save(validacao);
+                boolean participanteAceito = participacaoRepository
+                                .findByProjeto_Id(idProjeto)
+                                .stream()
+                                .anyMatch(participacao -> participacao.getUsuario().getId().equals(validador.getId())
+                                                && "ACEITA".equals(participacao.getStatus()));
 
-                    return converterParaResponse(atualizada);
-                });
-    }
+                if (!participanteAceito) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "O validador precisa participar do projeto com status ACEITA");
+                }
 
-    @Transactional(readOnly = true)
-    public long contarValidacoesAtivas(Integer idContribuicao) {
+                Integer revisaoAtual = contribuicao.getRevisao();
 
-        Contribuicao contribuicao = contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(idContribuicao)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Contribuição não encontrada ou excluída"));
+                boolean jaValidou = validacaoRepository
+                                .existsByContribuicao_IdAndUsuario_IdAndRevisaoContribuicao(
+                                                contribuicao.getId(),
+                                                validador.getId(),
+                                                revisaoAtual);
 
-        return validacaoRepository
-                .countByContribuicao_IdAndRevisaoContribuicaoAndRevogadaEmIsNull(
-                        contribuicao.getId(),
-                        contribuicao.getRevisao());
-    }
+                if (jaValidou) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "O usuário já validou esta revisão");
+                }
 
-    private ValidacaoResponse converterParaResponse(Validacao validacao) {
+                Validacao validacao = new Validacao();
 
-        return new ValidacaoResponse(
-                validacao.getId(),
-                validacao.getContribuicao().getId(),
-                validacao.getUsuario().getId(),
-                validacao.getRevisaoContribuicao(),
-                validacao.getDataValidacao(),
-                validacao.getRevogadaEm());
-    }
+                validacao.setContribuicao(contribuicao);
+                validacao.setUsuario(validador);
+                validacao.setRevisaoContribuicao(revisaoAtual);
+                validacao.setDataValidacao(LocalDateTime.now());
+                validacao.setRevogadaEm(null);
+
+                Validacao salva = validacaoRepository.save(validacao);
+
+                return new ValidacaoResponse(
+                                salva.getId(),
+                                salva.getContribuicao().getId(),
+                                salva.getUsuario().getId(),
+                                salva.getRevisaoContribuicao(),
+                                salva.getDataValidacao(),
+                                salva.getRevogadaEm());
+        }
+
+        @Transactional(readOnly = true)
+        public List<ValidacaoResponse> listarTodos() {
+
+                return validacaoRepository.findAll()
+                                .stream()
+                                .map(this::converterParaResponse)
+                                .toList();
+        }
+
+        @Transactional(readOnly = true)
+        public Optional<ValidacaoResponse> buscarPorId(Integer id) {
+
+                return validacaoRepository.findById(id)
+                                .map(this::converterParaResponse);
+        }
+
+        @Transactional(readOnly = true)
+        public List<ValidacaoResponse> listarPorContribuicao(
+                        Integer idContribuicao) {
+
+                return validacaoRepository
+                                .findByContribuicao_Id(idContribuicao)
+                                .stream()
+                                .map(this::converterParaResponse)
+                                .toList();
+        }
+
+        @Transactional
+        public Optional<ValidacaoResponse> revogar(
+                        Integer id, Integer idUsuario) {
+
+                return validacaoRepository.findById(id)
+                                .map(validacao -> {
+
+                                        if (!validacao.getUsuario().getId().equals(idUsuario)) {
+                                                throw new ResponseStatusException(
+                                                                HttpStatus.FORBIDDEN,
+                                                                "Somente o autor da validação pode revogá-la");
+                                        }
+
+                                        if (validacao.getRevogadaEm() != null) {
+                                                throw new ResponseStatusException(
+                                                                HttpStatus.CONFLICT,
+                                                                "Esta validação já foi revogada");
+                                        }
+
+                                        validacao.setRevogadaEm(LocalDateTime.now());
+
+                                        Validacao atualizada = validacaoRepository.save(validacao);
+
+                                        return converterParaResponse(atualizada);
+                                });
+        }
+
+        @Transactional(readOnly = true)
+        public long contarValidacoesAtivas(Integer idContribuicao) {
+
+                Contribuicao contribuicao = contribuicaoRepository
+                                .findByIdAndExcluidaEmIsNull(idContribuicao)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Contribuição não encontrada ou excluída"));
+
+                return validacaoRepository
+                                .countByContribuicao_IdAndRevisaoContribuicaoAndRevogadaEmIsNull(
+                                                contribuicao.getId(),
+                                                contribuicao.getRevisao());
+        }
+
+        private ValidacaoResponse converterParaResponse(Validacao validacao) {
+
+                return new ValidacaoResponse(
+                                validacao.getId(),
+                                validacao.getContribuicao().getId(),
+                                validacao.getUsuario().getId(),
+                                validacao.getRevisaoContribuicao(),
+                                validacao.getDataValidacao(),
+                                validacao.getRevogadaEm());
+        }
 
 }

@@ -15,41 +15,44 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import com.mutua.backend.dto.ContribuicaoAtualizacaoRequest;
+import com.mutua.backend.repository.EvidenciaRepository;
 
 @Service
 public class ContribuicaoService {
 
     private final ContribuicaoRepository contribuicaoRepository;
     private final ParticipacaoRepository participacaoRepository;
+    private final EvidenciaRepository evidenciaRepository;
 
     public ContribuicaoService(
             ContribuicaoRepository contribuicaoRepository,
-            ParticipacaoRepository participacaoRepository) {
+            ParticipacaoRepository participacaoRepository,
+            EvidenciaRepository evidenciaRepository) {
 
         this.contribuicaoRepository = contribuicaoRepository;
         this.participacaoRepository = participacaoRepository;
+        this.evidenciaRepository = evidenciaRepository;
     }
 
     @Transactional
     public ContribuicaoResponse cadastrar(ContribuicaoCadastroRequest dados) {
 
         Participacao participacao = participacaoRepository
-            .findById(dados.idParticipacao())
-            .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Participação não encontrada"
-            ));
+                .findById(dados.idParticipacao())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Participação não encontrada"));
 
         if (!"ACEITA".equals(participacao.getStatus())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                   "A participação precisa estar aceita para registrar contribuições"
-            );
+                    "A participação precisa estar aceita para registrar contribuições");
         }
 
         Contribuicao contribuicao = new Contribuicao();
 
         contribuicao.setParticipacao(participacao);
+        validarProjetoEmAndamento(contribuicao);
         contribuicao.setTitulo(dados.titulo());
         contribuicao.setDescricao(dados.descricao());
         contribuicao.setTecnologias(dados.tecnologias());
@@ -74,8 +77,7 @@ public class ContribuicaoService {
                 salva.getSituacao(),
                 salva.getRevisao(),
                 salva.getDataCriacao(),
-                salva.getDataAtualizacao()
-        );
+                salva.getDataAtualizacao());
     }
 
     @Transactional(readOnly = true)
@@ -97,33 +99,37 @@ public class ContribuicaoService {
 
     @Transactional
     public Optional<ContribuicaoResponse> atualizar(
-            Integer id, ContribuicaoAtualizacaoRequest dados) {
+            Integer id,
+            ContribuicaoAtualizacaoRequest dados,
+            Integer idUsuario) {
 
-         return contribuicaoRepository
+        return contribuicaoRepository
                 .findByIdAndExcluidaEmIsNull(id)
                 .map(contribuicao -> {
+
+                    validarProjetoEmAndamento(contribuicao);
+                    validarAutoria(contribuicao, idUsuario);
 
                     contribuicao.setTitulo(dados.titulo());
                     contribuicao.setDescricao(dados.descricao());
                     contribuicao.setTecnologias(dados.tecnologias());
 
-                    contribuicao.setRevisao(
-                            contribuicao.getRevisao() + 1
-                    );
+                    if ("SUBMETIDA".equals(contribuicao.getSituacao())) {
+                        contribuicao.setRevisao(
+                                contribuicao.getRevisao() + 1);
+                    }
 
-                     contribuicao.setDataAtualizacao(
-                            LocalDateTime.now()
-                    );
+                    contribuicao.setDataAtualizacao(
+                            LocalDateTime.now());
 
-                    Contribuicao atualizada =
-                            contribuicaoRepository.save(contribuicao);
+                    Contribuicao atualizada = contribuicaoRepository.save(contribuicao);
 
                     return converterParaResponse(atualizada);
                 });
     }
 
     @Transactional
-    public boolean excluir(Integer id) {
+    public boolean excluir(Integer id, Integer idUsuario) {
 
         Optional<Contribuicao> encontrada = contribuicaoRepository
                 .findByIdAndExcluidaEmIsNull(id);
@@ -134,6 +140,9 @@ public class ContribuicaoService {
 
         Contribuicao contribuicao = encontrada.get();
 
+        validarProjetoEmAndamento(contribuicao);
+        validarAutoria(contribuicao, idUsuario);
+
         LocalDateTime agora = LocalDateTime.now();
 
         contribuicao.setExcluidaEm(agora);
@@ -142,6 +151,89 @@ public class ContribuicaoService {
         contribuicaoRepository.save(contribuicao);
 
         return true;
+    }
+
+    @Transactional
+    public Optional<ContribuicaoResponse> submeter(
+            Integer id, Integer idUsuario) {
+
+        return contribuicaoRepository
+                .findByIdAndExcluidaEmIsNull(id)
+                .map(contribuicao -> {
+
+                    Integer idAutor = contribuicao.getParticipacao()
+                            .getUsuario().getId();
+
+                    if (!idAutor.equals(idUsuario)) {
+                        throw new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Somente o autor pode submeter a contribuição");
+                    }
+
+                    validarProjetoEmAndamento(contribuicao);
+
+                    if (!"RASCUNHO".equals(contribuicao.getSituacao())) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "A contribuição não está em RASCUNHO");
+                    }
+
+                    if (contribuicao.getTitulo() == null
+                            || contribuicao.getTitulo().isBlank()
+                            || contribuicao.getDescricao() == null
+                            || contribuicao.getDescricao().isBlank()) {
+
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Título e descrição são obrigatórios para submissão");
+                    }
+
+                    boolean possuiEvidencia = evidenciaRepository
+                            .existsByContribuicao_IdAndExcluidaEmIsNull(id);
+
+                    if (!possuiEvidencia) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "A contribuição precisa ter pelo menos uma evidência ativa");
+                    }
+
+                    contribuicao.setSituacao("SUBMETIDA");
+                    contribuicao.setDataAtualizacao(LocalDateTime.now());
+
+                    Contribuicao salva = contribuicaoRepository.save(contribuicao);
+
+                    return converterParaResponse(salva);
+                });
+    }
+
+    private void validarAutoria(
+            Contribuicao contribuicao,
+            Integer idUsuario) {
+
+        Integer idAutor = contribuicao
+                .getParticipacao()
+                .getUsuario()
+                .getId();
+
+        if (!idAutor.equals(idUsuario)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Somente o autor pode modificar esta contribuição");
+        }
+    }
+
+    private void validarProjetoEmAndamento(Contribuicao contribuicao) {
+
+        String statusProjeto = String.valueOf(
+                contribuicao.getParticipacao()
+                        .getProjeto()
+                        .getStatus());
+
+        if (!"EM_ANDAMENTO".equals(statusProjeto)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Contribuições só podem ser modificadas em projetos em andamento");
+        }
     }
 
     private ContribuicaoResponse converterParaResponse(Contribuicao contribuicao) {
@@ -155,9 +247,7 @@ public class ContribuicaoService {
                 contribuicao.getSituacao(),
                 contribuicao.getRevisao(),
                 contribuicao.getDataCriacao(),
-                contribuicao.getDataAtualizacao()
-        );
+                contribuicao.getDataAtualizacao());
     }
-
 
 }

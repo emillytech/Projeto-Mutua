@@ -25,10 +25,10 @@ public class EvidenciaController {
 
     @PostMapping
     public ResponseEntity<EvidenciaResponse> cadastrar(
-            @Valid @RequestBody EvidenciaCadastroRequest dados) {
+            @Valid @RequestBody EvidenciaCadastroRequest dados,
+            @RequestParam Integer idUsuario) {
 
-        EvidenciaResponse evidencia =
-                evidenciaService.cadastrar(dados);
+        EvidenciaResponse evidencia = evidenciaService.cadastrar(dados, idUsuario);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -46,31 +46,31 @@ public class EvidenciaController {
             @PathVariable Integer id) {
 
         return ResponseEntity.of(
-            evidenciaService.buscarPorId(id)
-        );
+                evidenciaService.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<EvidenciaResponse> atualizar(
             @PathVariable Integer id,
-            @Valid @RequestBody EvidenciaAtualizacaoRequest dados) {
+            @Valid @RequestBody EvidenciaAtualizacaoRequest dados,
+            @RequestParam Integer idUsuario) {
 
         return ResponseEntity.of(
-               evidenciaService.atualizar(id, dados)
-        );
+                evidenciaService.atualizar(id, dados, idUsuario));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Integer id,
+            @RequestParam Integer idUsuario) {
 
-        boolean excluida = evidenciaService.excluir(id);
+        boolean excluida = evidenciaService.excluir(id, idUsuario);
 
         if (!excluida) {
             return ResponseEntity.notFound().build();
-        } 
+        }
 
         return ResponseEntity.noContent().build();
     }
-
 
 }
