@@ -34,33 +34,33 @@ public class ProjetoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProjetoResponse> atualizar(
-        @PathVariable Integer id,
-        @Valid @RequestBody ProjetoAtualizacaoRequest dados) {
+            @PathVariable Integer id,
+            @Valid @RequestBody ProjetoAtualizacaoRequest dados,
+            @RequestParam Integer idUsuario) {
 
-        return ResponseEntity.of(projetoService.atualizar(id, dados));
+        return ResponseEntity.of(
+                projetoService.atualizar(id, dados, idUsuario));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Integer id,
+            @RequestParam Integer idUsuario) {
 
-        boolean excluido = projetoService.excluir(id);
+        boolean excluido = projetoService.excluir(id, idUsuario);
 
         if (!excluido) {
             return ResponseEntity.notFound().build();
-
         }
 
         return ResponseEntity.noContent().build();
     }
 
-
-
-
-    @PostMapping 
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProjetoResponse cadastrar(
-        @Valid @RequestBody ProjetoCadastroRequest dados) {
-            
+            @Valid @RequestBody ProjetoCadastroRequest dados) {
+
         return projetoService.cadastrar(dados);
     }
 }

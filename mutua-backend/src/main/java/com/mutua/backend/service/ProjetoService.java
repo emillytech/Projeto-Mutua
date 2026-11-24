@@ -16,7 +16,7 @@ import com.mutua.backend.model.Participacao;
 import com.mutua.backend.repository.ParticipacaoRepository;
 import java.time.LocalDateTime;
 import com.mutua.backend.repository.ContribuicaoRepository;
-
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -28,87 +28,94 @@ public class ProjetoService {
     private final ContribuicaoRepository contribuicaoRepository;
 
     public ProjetoService(
-        ProjetoRepository projetoRepository,
-        UsuarioRepository usuarioRepository,
-        ParticipacaoRepository participacaoRepository,
-        ContribuicaoRepository contribuicaoRepository) {
+            ProjetoRepository projetoRepository,
+            UsuarioRepository usuarioRepository,
+            ParticipacaoRepository participacaoRepository,
+            ContribuicaoRepository contribuicaoRepository) {
 
-    this.projetoRepository = projetoRepository;
-    this.usuarioRepository = usuarioRepository;
-    this.participacaoRepository = participacaoRepository;
-    this.contribuicaoRepository = contribuicaoRepository;
-}
+        this.projetoRepository = projetoRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.participacaoRepository = participacaoRepository;
+        this.contribuicaoRepository = contribuicaoRepository;
+    }
 
     @Transactional(readOnly = true)
     public List<ProjetoResponse> listarTodos() {
         return projetoRepository.findAll()
-            .stream()
-            .map(this::converterParaResponse)
-            .toList();
+                .stream()
+                .map(this::converterParaResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public Optional<ProjetoResponse> buscarPorId(Integer id) {
         return projetoRepository.findById(id)
-        .map(this::converterParaResponse);
+                .map(this::converterParaResponse);
     }
 
     @Transactional
     public Optional<ProjetoResponse> atualizar(
-        Integer id, ProjetoAtualizacaoRequest dados) {
-            
-            return projetoRepository.findById(id).map(projeto -> {
-                projeto.setTitulo(dados.titulo());
-                projeto.setDescricao(dados.descricao());
-                projeto.setObjetivo(dados.objetivo());
-                projeto.setContexto(dados.contexto());
-                projeto.setStatus(dados.status());
-                projeto.setDataInicio(dados.dataInicio());
-                projeto.setDataFim(dados.dataFim());
+            Integer id,
+            ProjetoAtualizacaoRequest dados,
+            Integer idUsuario) {
 
-                Projeto projetoAtualizado = projetoRepository.save(projeto);
+        return projetoRepository.findById(id).map(projeto -> {
 
-                return converterParaResponse(projetoAtualizado);
-            });
-        }
-   
+            validarCriador(projeto, idUsuario);
+
+            validarDadosProjeto(
+                    dados.status(),
+                    dados.dataInicio(),
+                    dados.dataFim());
+
+            projeto.setTitulo(dados.titulo());
+            projeto.setDescricao(dados.descricao());
+            projeto.setObjetivo(dados.objetivo());
+            projeto.setContexto(dados.contexto());
+            projeto.setStatus(dados.status());
+            projeto.setDataInicio(dados.dataInicio());
+            projeto.setDataFim(dados.dataFim());
+
+            Projeto projetoAtualizado = projetoRepository.save(projeto);
+
+            return converterParaResponse(projetoAtualizado);
+        });
+    }
+
     @Transactional
-    public boolean excluir(Integer id) {
+    public boolean excluir(Integer id, Integer idUsuario) {
 
         Projeto projeto = projetoRepository.findById(id).orElse(null);
 
         if (projeto == null) {
-          return false;
+            return false;
         }
 
-         List<Participacao> participacoes =
-                participacaoRepository.findByProjeto_Id(id);
+        validarCriador(projeto, idUsuario);
+
+        List<Participacao> participacoes = participacaoRepository.findByProjeto_Id(id);
 
         Integer idCriador = projeto.getUsuario().getId();
 
         // Verifica se existem participantes além do criador
         boolean possuiOutrosParticipantes = participacoes.stream()
-                .anyMatch(participacao ->
-                        !participacao.getUsuario().getId().equals(idCriador));
+                .anyMatch(participacao -> !participacao.getUsuario().getId().equals(idCriador));
 
         if (possuiOutrosParticipantes) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "O projeto possui outros participantes e não pode ser excluído"
-            );
+                    "O projeto possui outros participantes e não pode ser excluído");
         }
 
         // Verifica também contribuições excluídas logicamente
         boolean possuiContribuicoes = participacoes.stream()
-                .anyMatch(participacao ->
-                       contribuicaoRepository.existsByParticipacao_Id(
-                               participacao.getId()));
+                .anyMatch(participacao -> contribuicaoRepository.existsByParticipacao_Id(
+                        participacao.getId()));
 
         if (possuiContribuicoes) {
-           throw new ResponseStatusException(
-                   HttpStatus.CONFLICT,
-                   "O projeto possui contribuições e não pode ser excluído"
-            );
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O projeto possui contribuições e não pode ser excluído");
         }
 
         // Remove o vínculo do criador antes de excluir o projeto
@@ -119,14 +126,18 @@ public class ProjetoService {
 
         return true;
     }
-    
+
     @Transactional
     public ProjetoResponse cadastrar(ProjetoCadastroRequest dados) {
         var usuario = usuarioRepository.findById(dados.idUsuario())
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Usuário criador não encontrado"
-            ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário criador não encontrado"));
+
+        validarDadosProjeto(
+                dados.status(),
+                dados.dataInicio(),
+                dados.dataFim());
 
         Projeto projeto = new Projeto();
 
@@ -159,21 +170,53 @@ public class ProjetoService {
         return converterParaResponse(projetoSalvo);
     }
 
+    private void validarDadosProjeto(
+            String status,
+            LocalDate dataInicio,
+            LocalDate dataFim) {
+
+        if (!"RASCUNHO".equals(status)
+                && !"EM_ANDAMENTO".equals(status)
+                && !"CONCLUIDO".equals(status)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Status do projeto inválido");
+        }
+
+        if (dataInicio != null
+                && dataFim != null
+                && dataFim.isBefore(dataInicio)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A data de término não pode ser anterior à data de início");
+        }
+    }
+
+    private void validarCriador(Projeto projeto, Integer idUsuario) {
+
+        Integer idCriador = projeto.getUsuario().getId();
+
+        if (!idCriador.equals(idUsuario)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Somente o criador pode administrar este projeto");
+        }
+    }
+
     private ProjetoResponse converterParaResponse(Projeto projeto) {
         return new ProjetoResponse(
-            projeto.getId(),
-            projeto.getUsuario().getId(),
-            projeto.getTitulo(),
-            projeto.getDescricao(),
-            projeto.getObjetivo(),
-            projeto.getContexto(),
-            projeto.getStatus(),
-            projeto.getDataInicio(),
-            projeto.getDataFim()
-        );
-        
+                projeto.getId(),
+                projeto.getUsuario().getId(),
+                projeto.getTitulo(),
+                projeto.getDescricao(),
+                projeto.getObjetivo(),
+                projeto.getContexto(),
+                projeto.getStatus(),
+                projeto.getDataInicio(),
+                projeto.getDataFim());
+
     }
-    
 
 }
-
