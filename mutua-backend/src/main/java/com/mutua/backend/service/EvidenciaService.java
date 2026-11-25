@@ -9,6 +9,7 @@ import com.mutua.backend.dto.EvidenciaResponse;
 import com.mutua.backend.model.Contribuicao;
 import com.mutua.backend.model.Evidencia;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
@@ -24,28 +25,30 @@ public class EvidenciaService {
     private final EvidenciaRepository evidenciaRepository;
     private final ContribuicaoRepository contribuicaoRepository;
 
+    private final BloqueioProjeto bloqueioProjeto;
+
     public EvidenciaService(
             EvidenciaRepository evidenciaRepository,
-            ContribuicaoRepository contribuicaoRepository) {
+            ContribuicaoRepository contribuicaoRepository,
+            BloqueioProjeto bloqueioProjeto) {
 
         this.evidenciaRepository = evidenciaRepository;
         this.contribuicaoRepository = contribuicaoRepository;
+        this.bloqueioProjeto = bloqueioProjeto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EvidenciaResponse cadastrar(
             EvidenciaCadastroRequest dados,
             Integer idUsuario) {
 
-        Contribuicao contribuicao = contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(dados.idContribuicao())
+        Contribuicao contribuicao = bloqueioProjeto
+                .contribuicaoParaAlteracao(dados.idContribuicao())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Contribuição não encontrada ou excluída"));
 
-        validarAutoria(contribuicao, idUsuario);
-
-        validarProjetoEmAndamento(contribuicao);
+        validarEscrita(contribuicao, idUsuario);
         
         validarUrl(dados.url());
 
@@ -117,19 +120,15 @@ public class EvidenciaService {
                 .map(this::converterParaResponse);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<EvidenciaResponse> atualizar(
             Integer id,
             EvidenciaAtualizacaoRequest dados,
             Integer idUsuario) {
 
-        return evidenciaRepository
-                .findByIdAndExcluidaEmIsNullAndContribuicao_ExcluidaEmIsNull(id)
-                .map(evidencia -> {
+        return buscarParaAlteracao(id).map(evidencia -> {
 
-                    validarAutoria(evidencia.getContribuicao(), idUsuario);
-
-                    validarProjetoEmAndamento(evidencia.getContribuicao());
+                    validarEscrita(evidencia.getContribuicao(), idUsuario);
 
                     validarUrl(dados.url());
 
@@ -146,11 +145,10 @@ public class EvidenciaService {
                 });
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean excluir(Integer id, Integer idUsuario) {
 
-        Optional<Evidencia> encontrada = evidenciaRepository
-                .findByIdAndExcluidaEmIsNullAndContribuicao_ExcluidaEmIsNull(id);
+        Optional<Evidencia> encontrada = buscarParaAlteracao(id);
 
         if (encontrada.isEmpty()) {
             return false;
@@ -158,9 +156,7 @@ public class EvidenciaService {
 
         Evidencia evidencia = encontrada.get();
 
-        validarAutoria(evidencia.getContribuicao(), idUsuario);
-
-        validarProjetoEmAndamento(evidencia.getContribuicao());
+        validarEscrita(evidencia.getContribuicao(), idUsuario);
 
         evidencia.setExcluidaEm(LocalDateTime.now());
 
@@ -169,6 +165,18 @@ public class EvidenciaService {
         atualizarRevisaoSeSubmetida(evidencia.getContribuicao());
 
         return true;
+    }
+
+    private Optional<Evidencia> buscarParaAlteracao(Integer id) {
+        return bloqueioProjeto.porEvidencia(id)
+                .flatMap(projeto -> evidenciaRepository
+                        .findByIdAndExcluidaEmIsNullAndContribuicao_ExcluidaEmIsNull(id));
+    }
+
+    private void validarEscrita(Contribuicao contribuicao, Integer idUsuario) {
+        validarAutoria(contribuicao, idUsuario);
+        ContribuicaoService.validarParticipacaoAceita(contribuicao.getParticipacao());
+        validarProjetoEmAndamento(contribuicao);
     }
 
     private void validarProjetoEmAndamento(Contribuicao contribuicao) {

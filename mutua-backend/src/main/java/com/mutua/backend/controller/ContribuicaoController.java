@@ -28,9 +28,10 @@ public class ContribuicaoController {
 
     @PostMapping
     public ResponseEntity<ContribuicaoResponse> cadastrar(
-            @Valid @RequestBody ContribuicaoCadastroRequest dados) {
+            @Valid @RequestBody ContribuicaoCadastroRequest dados,
+            @RequestParam Integer idUsuario) {
 
-        ContribuicaoResponse contribuicao = contribuicaoService.cadastrar(dados);
+        ContribuicaoResponse contribuicao = contribuicaoService.cadastrar(dados, idUsuario);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

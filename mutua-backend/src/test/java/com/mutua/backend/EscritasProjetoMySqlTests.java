@@ -1,0 +1,184 @@
+package com.mutua.backend;
+
+import com.mutua.backend.dto.ContribuicaoAtualizacaoRequest;
+import com.mutua.backend.dto.ContribuicaoCadastroRequest;
+import com.mutua.backend.dto.EvidenciaAtualizacaoRequest;
+import com.mutua.backend.dto.EvidenciaCadastroRequest;
+import com.mutua.backend.dto.ProjetoAtualizacaoRequest;
+import com.mutua.backend.service.ContribuicaoService;
+import com.mutua.backend.service.EvidenciaService;
+import com.mutua.backend.service.ParticipacaoService;
+import com.mutua.backend.service.ProjetoService;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@EnabledIfEnvironmentVariable(named = "MUTUA_TESTE_MYSQL_ISOLADO", matches = "1")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "spring.datasource.url=jdbc:mysql://127.0.0.1:43561/mutua_11561",
+        "spring.datasource.username=root",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.jpa.show-sql=false",
+        "server.address=127.0.0.1"
+})
+class EscritasProjetoMySqlTests {
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private PlatformTransactionManager transacoes;
+    @Autowired private ContribuicaoService contribuicoes;
+    @Autowired private EvidenciaService evidencias;
+    @Autowired private ParticipacaoService participacoes;
+    @Autowired private ProjetoService projetos;
+    @LocalServerPort private int porta;
+
+    @BeforeEach
+    void prepararBancoDescartavel() {
+        assertEquals("mutua_11561", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals(43561, jdbc.queryForObject("SELECT @@port", Integer.class));
+        jdbc.update("DELETE FROM VALIDACAO");
+        jdbc.update("DELETE FROM EVIDENCIA");
+        jdbc.update("DELETE FROM CONTRIBUICAO");
+        jdbc.update("DELETE FROM PARTICIPACAO");
+        jdbc.update("DELETE FROM PROJETO");
+        jdbc.update("DELETE FROM USUARIO");
+        jdbc.update("INSERT INTO USUARIO(id, nome, email) VALUES (1, 'Criador', 'criador@example.test'), (2, 'Autor', 'autor@example.test')");
+        jdbc.update("INSERT INTO PROJETO(id, idUSUARIO, titulo, descricao, contexto, status) VALUES (10, 1, 'Projeto', 'Descrição', 'ACADEMICO', 'EM_ANDAMENTO')");
+        jdbc.update("INSERT INTO PARTICIPACAO(id, idUSUARIO, idPROJETO, status, dataConvite) VALUES (20, 2, 10, 'ACEITA', NOW()), (21, 1, 10, 'ACEITA', NOW())");
+        jdbc.update("INSERT INTO CONTRIBUICAO(id, idPARTICIPACAO, titulo, descricao, situacao, revisao, dataCriacao, dataAtualizacao) VALUES (30, 20, 'Entrega', 'Detalhes', 'SUBMETIDA', 1, NOW(), NOW())");
+        jdbc.update("INSERT INTO EVIDENCIA(id, idCONTRIBUICAO, tipo, titulo, url) VALUES (40, 30, 'LINK', 'Material', 'https://example.test')");
+    }
+
+    @Test
+    void edicaoDeContribuicaoEEvidenciaIncrementamSemPerderRevisao() throws Exception {
+        var resultado = emConcorrencia(
+                () -> contribuicoes.atualizar(30, new ContribuicaoAtualizacaoRequest("Novo título", "Detalhes", null), 2).orElseThrow(),
+                () -> evidencias.atualizar(40, new EvidenciaAtualizacaoRequest("LINK", "Novo material", "https://example.test/novo", null), 2).orElseThrow());
+        assertEquals("Novo material", resultado.titulo());
+        var atual = contribuicoes.buscarPorId(30).orElseThrow();
+        assertEquals(3, atual.revisao());
+        assertEquals("Novo título", atual.titulo());
+    }
+
+    @Test
+    void encerramentoBloqueiaEscritasQueAguardavamEPermiteConfirmarDepois() throws Exception {
+        var rejeitada = emConcorrencia(() -> projetos.atualizar(10, new ProjetoAtualizacaoRequest(
+                "Projeto", "Descrição", null, "ACADEMICO", "CONCLUIDO", null, null), 1).orElseThrow(),
+                () -> assertThrows(ResponseStatusException.class,
+                        () -> contribuicoes.cadastrar(new ContribuicaoCadastroRequest(20, "Outra", null, null), 2)));
+        assertEquals(HttpStatus.CONFLICT, rejeitada.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> evidencias.excluir(40, 2)).getStatusCode());
+        assertTrue(evidencias.buscarPorId(40).isPresent());
+        assertEquals(201, confirmar(1));
+    }
+
+    @Test
+    void confirmacaoHttpAguardaEdicaoERejeitaRevisaoAntiga() throws Exception {
+        assertEquals(400, confirmar(null));
+        var status = emConcorrencia(
+                () -> evidencias.cadastrar(new EvidenciaCadastroRequest(
+                        30, "LINK", "Nova", "https://example.test/nova", null), 2),
+                () -> confirmar(1));
+        assertEquals(409, status);
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM VALIDACAO", Integer.class));
+        assertEquals(201, confirmar(2));
+        assertEquals(2, jdbc.queryForObject("SELECT revisaoContribuicao FROM VALIDACAO", Integer.class));
+    }
+
+    @Test
+    void remocaoBloqueiaEscritasEConservaHistorico() throws Exception {
+        assertEquals(201, confirmar(1));
+        var rejeitada = emConcorrencia(() -> assertTrue(participacoes.excluir(20, 1)),
+                () -> assertThrows(ResponseStatusException.class, () -> evidencias.excluir(40, 2)));
+        assertEquals(HttpStatus.CONFLICT, rejeitada.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> contribuicoes.excluir(30, 2)).getStatusCode());
+        assertEquals(1, contribuicoes.buscarPorId(30).orElseThrow().revisao());
+        assertTrue(evidencias.buscarPorId(40).isPresent());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM VALIDACAO WHERE revogadaEm IS NULL", Integer.class));
+    }
+
+    private int confirmar(Integer revisao) throws Exception {
+        String campoRevisao = revisao == null ? "" : ",\"revisaoEsperada\":" + revisao;
+        var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + "/validacoes"))
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .POST(HttpRequest.BodyPublishers.ofString("{\"idContribuicao\":30,\"idUsuario\":1" + campoRevisao + "}"))
+                .build();
+        try (HttpClient cliente = HttpClient.newHttpClient()) {
+            return cliente.send(requisicao, HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
+    }
+
+    private <T> T emConcorrencia(Runnable primeira, Callable<T> segunda) throws Exception {
+        var transacao = new TransactionTemplate(transacoes);
+        transacao.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        var primeiraExecutada = new CountDownLatch(1);
+        var liberarCommit = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<?> primeiro = executor.submit(() -> transacao.executeWithoutResult(status -> {
+                primeira.run();
+                primeiraExecutada.countDown();
+                try {
+                    if (!liberarCommit.await(15, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Commit não liberado");
+                    }
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(erro);
+                }
+            }));
+            Future<T> segundo;
+            try {
+                if (!primeiraExecutada.await(5, TimeUnit.SECONDS)) {
+                    if (primeiro.isDone()) primeiro.get();
+                    fail("A primeira operação não concluiu");
+                }
+                segundo = executor.submit(segunda);
+                aguardarBloqueioDoProjeto(segundo);
+            } finally {
+                liberarCommit.countDown();
+            }
+            primeiro.get(10, TimeUnit.SECONDS);
+            return segundo.get(10, TimeUnit.SECONDS);
+        }
+    }
+
+    private void aguardarBloqueioDoProjeto(Future<?> operacao) throws InterruptedException {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (System.nanoTime() < limite && !operacao.isDone()) {
+            Integer esperas = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM performance_schema.data_lock_waits espera
+                    JOIN performance_schema.data_locks bloqueio
+                      ON bloqueio.ENGINE_LOCK_ID = espera.REQUESTING_ENGINE_LOCK_ID
+                    WHERE bloqueio.OBJECT_SCHEMA = 'mutua_11561'
+                      AND LOWER(bloqueio.OBJECT_NAME) = 'projeto'
+                    """, Integer.class);
+            if (esperas != null && esperas > 0) return;
+            Thread.sleep(20);
+        }
+        fail("A segunda operação não aguardou o bloqueio de projeto no MySQL");
+    }
+}

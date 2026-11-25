@@ -59,7 +59,7 @@ public class ProjetoService {
             ProjetoAtualizacaoRequest dados,
             Integer idUsuario) {
 
-        return projetoRepository.findById(id).map(projeto -> {
+        return projetoRepository.buscarParaAlteracao(id).map(projeto -> {
 
             validarCriador(projeto, idUsuario);
 
@@ -67,6 +67,7 @@ public class ProjetoService {
                     dados.status(),
                     dados.dataInicio(),
                     dados.dataFim());
+            validarTransicao(projeto.getStatus(), dados.status());
 
             projeto.setTitulo(dados.titulo());
             projeto.setDescricao(dados.descricao());
@@ -85,7 +86,7 @@ public class ProjetoService {
     @Transactional
     public boolean excluir(Integer id, Integer idUsuario) {
 
-        Projeto projeto = projetoRepository.findById(id).orElse(null);
+        Projeto projeto = projetoRepository.buscarParaAlteracao(id).orElse(null);
 
         if (projeto == null) {
             return false;
@@ -168,6 +169,17 @@ public class ProjetoService {
         participacaoRepository.save(participacaoCriador);
 
         return converterParaResponse(projetoSalvo);
+    }
+
+    private void validarTransicao(String anterior, String novo) {
+        if (anterior.equals(novo)
+                || ("RASCUNHO".equals(anterior) && "EM_ANDAMENTO".equals(novo))
+                || ("EM_ANDAMENTO".equals(anterior) && "CONCLUIDO".equals(novo))) {
+            return;
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Transição de status do projeto não permitida");
     }
 
     private void validarDadosProjeto(

@@ -1,7 +1,6 @@
-
-
 import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
+import { validacoesAtuais } from '../validacoes'
 
 function ExperienceCard() {
     const { id } = useParams()
@@ -239,8 +238,9 @@ function ExperienceCard() {
 
                     {contribuicoes
                         .filter((contribuicao) => contribuicao.situacao === 'SUBMETIDA')
-                        .map((contribuicao) => (
-                            <article key={contribuicao.id}>
+                        .map((contribuicao) => {
+                            const atuais = validacoesAtuais(contribuicao, validacoes)
+                            return <article key={contribuicao.id}>
                                 <h4>{contribuicao.titulo}</h4>
 
                                 <p>
@@ -285,24 +285,10 @@ function ExperienceCard() {
                                         </p>
                                     ))}
 
-                                <p>
-                                    <strong>Confirmações ativas:</strong>{' '}
-                                    {validacoes.filter(
-                                        (validacao) =>
-                                            validacao.idContribuicao === contribuicao.id &&
-                                            validacao.revisaoContribuicao === contribuicao.revisao &&
-                                            validacao.revogadaEm === null
-                                    ).length}
-                                </p>
+                                <p><strong>Estado:</strong> {atuais.length ? 'Validada' : 'Pendente de validação'}</p>
+                                <p><strong>Confirmações ativas:</strong> {atuais.length}</p>
 
-                                {validacoes
-                                    .filter(
-                                        (validacao) =>
-                                            validacao.idContribuicao === contribuicao.id &&
-                                            validacao.revisaoContribuicao === contribuicao.revisao &&
-                                            validacao.revogadaEm === null
-                                    )
-                                    .map((validacao) => (
+                                {atuais.map((validacao) => (
                                         <p key={validacao.id}>
                                             <strong>Confirmado por:</strong>{' '}
                                             {usuarios.find(
@@ -319,20 +305,8 @@ function ExperienceCard() {
 
                                     ))}
 
-                                {!validacoes.some(
-                                    (validacao) =>
-                                        validacao.idContribuicao === contribuicao.id &&
-                                        validacao.revisaoContribuicao === contribuicao.revisao &&
-                                        validacao.revogadaEm === null
-                                ) && (
-                                        <p>
-                                            Esta contribuição não possui confirmações ativas
-                                            para a revisão atual.
-                                        </p>
-                                    )}
-
-                            </article>
-                        ))}
+                                </article>
+                        })}
 
                 </div>
             )}

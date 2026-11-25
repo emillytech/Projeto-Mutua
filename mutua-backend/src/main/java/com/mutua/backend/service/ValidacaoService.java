@@ -17,6 +17,7 @@ import com.mutua.backend.model.Validacao;
 import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
@@ -30,26 +31,37 @@ public class ValidacaoService {
         private final ParticipacaoRepository participacaoRepository;
         private final UsuarioRepository usuarioRepository;
 
+        private final BloqueioProjeto bloqueioProjeto;
+
         public ValidacaoService(
                         ValidacaoRepository validacaoRepository,
                         ContribuicaoRepository contribuicaoRepository,
                         ParticipacaoRepository participacaoRepository,
-                        UsuarioRepository usuarioRepository) {
+                        UsuarioRepository usuarioRepository,
+                        BloqueioProjeto bloqueioProjeto) {
 
                 this.validacaoRepository = validacaoRepository;
                 this.contribuicaoRepository = contribuicaoRepository;
                 this.participacaoRepository = participacaoRepository;
                 this.usuarioRepository = usuarioRepository;
+                this.bloqueioProjeto = bloqueioProjeto;
         }
 
-        @Transactional
+        @Transactional(isolation = Isolation.READ_COMMITTED)
         public ValidacaoResponse cadastrar(ValidacaoCadastroRequest dados) {
 
-                Contribuicao contribuicao = contribuicaoRepository
-                                .findByIdAndExcluidaEmIsNull(dados.idContribuicao())
+                Contribuicao contribuicao = bloqueioProjeto
+                                .contribuicaoParaAlteracao(dados.idContribuicao())
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND,
                                                 "Contribuição não encontrada ou excluída"));
+
+                Integer revisaoAtual = contribuicao.getRevisao();
+                if (!revisaoAtual.equals(dados.revisaoEsperada())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "A revisão da contribuição mudou. Confira o conteúdo atualizado.");
+                }
 
                 if (!"SUBMETIDA".equals(contribuicao.getSituacao())) {
                         throw new ResponseStatusException(
@@ -76,10 +88,9 @@ public class ValidacaoService {
                                 .getProjeto().getId();
 
                 boolean participanteAceito = participacaoRepository
-                                .findByProjeto_Id(idProjeto)
-                                .stream()
-                                .anyMatch(participacao -> participacao.getUsuario().getId().equals(validador.getId())
-                                                && "ACEITA".equals(participacao.getStatus()));
+                                .findByProjeto_IdAndUsuario_Id(idProjeto, validador.getId())
+                                .filter(participacao -> "ACEITA".equals(participacao.getStatus()))
+                                .isPresent();
 
                 if (!participanteAceito) {
                         throw new ResponseStatusException(
@@ -87,37 +98,28 @@ public class ValidacaoService {
                                         "O validador precisa participar do projeto com status ACEITA");
                 }
 
-                Integer revisaoAtual = contribuicao.getRevisao();
-
-                boolean jaValidou = validacaoRepository
-                                .existsByContribuicao_IdAndUsuario_IdAndRevisaoContribuicao(
-                                                contribuicao.getId(),
-                                                validador.getId(),
-                                                revisaoAtual);
-
-                if (jaValidou) {
-                        throw new ResponseStatusException(
-                                        HttpStatus.CONFLICT,
-                                        "O usuário já validou esta revisão");
-                }
-
-                Validacao validacao = new Validacao();
-
-                validacao.setContribuicao(contribuicao);
-                validacao.setUsuario(validador);
-                validacao.setRevisaoContribuicao(revisaoAtual);
+                Validacao validacao = validacaoRepository
+                                .findByContribuicao_IdAndUsuario_IdAndRevisaoContribuicao(
+                                                contribuicao.getId(), validador.getId(), revisaoAtual)
+                                .map(existente -> {
+                                        if (existente.getRevogadaEm() == null) {
+                                                throw new ResponseStatusException(
+                                                                HttpStatus.CONFLICT,
+                                                                "O usuário já validou esta revisão");
+                                        }
+                                        return existente;
+                                })
+                                .orElseGet(() -> {
+                                        Validacao nova = new Validacao();
+                                        nova.setContribuicao(contribuicao);
+                                        nova.setUsuario(validador);
+                                        nova.setRevisaoContribuicao(revisaoAtual);
+                                        return nova;
+                                });
                 validacao.setDataValidacao(LocalDateTime.now());
                 validacao.setRevogadaEm(null);
 
-                Validacao salva = validacaoRepository.save(validacao);
-
-                return new ValidacaoResponse(
-                                salva.getId(),
-                                salva.getContribuicao().getId(),
-                                salva.getUsuario().getId(),
-                                salva.getRevisaoContribuicao(),
-                                salva.getDataValidacao(),
-                                salva.getRevogadaEm());
+                return converterParaResponse(validacaoRepository.save(validacao));
         }
 
         @Transactional(readOnly = true)
@@ -151,7 +153,7 @@ public class ValidacaoService {
         public Optional<ValidacaoResponse> revogar(
                         Integer id, Integer idUsuario) {
 
-                return validacaoRepository.findById(id)
+                return validacaoRepository.buscarParaAlteracao(id)
                                 .map(validacao -> {
 
                                         if (!validacao.getUsuario().getId().equals(idUsuario)) {

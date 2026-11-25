@@ -1,391 +1,113 @@
+import { Link, useNavigate, useParams } from 'react-router'
+import { api, useDados, useAcao } from '../api'
+import { Feedback, Formulario } from '../components/Acoes'
+import Contribuicao from '../components/Contribuicao'
+import FormularioProjeto from '../components/FormularioProjeto'
+import { salvarProjeto, statusProjeto } from '../projetos'
+import { estadosParticipacao } from '../participacoes'
 
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+const camposPapel = [
+    { nome: 'papel', rotulo: 'Papel', maxLength: 100 },
+    { nome: 'descricaoPapel', rotulo: 'Responsabilidades', maxLength: 300, longo: true }
+]
 
-
-function DetalheProjeto({ usuarioSelecionado }) {
-
+export default function DetalheProjeto({ usuarioSelecionado }) {
     const { id } = useParams()
-    const [projeto, setProjeto] = useState(null)
-    const [participacoes, setParticipacoes] = useState([])
-    const [contribuicoes, setContribuicoes] = useState([])
-    const [usuarios, setUsuarios] = useState([])
-    const [carregando, setCarregando] = useState(true)
-    const [erro, setErro] = useState('')
-    const [validandoId, setValidandoId] = useState(null)
-    const [mensagemValidacao, setMensagemValidacao] = useState('')
-    const [validacoes, setValidacoes] = useState([])
-    const [carregandoValidacoes, setCarregandoValidacoes] = useState(true)
-    const [erroValidacoes, setErroValidacoes] = useState('')
+    const navegar = useNavigate()
+    const { dados, erro, recarregar } = useDados([
+        'projetos/' + id, 'participacoes', 'usuarios', 'contribuicoes', 'evidencias', 'validacoes'
+    ])
+    const acao = useAcao(recarregar)
+    if (erro) return <section><p role="alert">{erro}</p><Link to="/projetos">Voltar para projetos</Link></section>
+    if (!dados) return <section>
+        <Feedback acao={acao} />
+        <p role="status">Carregando projeto...</p>
+    </section>
 
-    useEffect(() => {
-        let cancelado = false
+    const [projeto, participacoes, usuarios, contribuicoes, evidencias, validacoes] = dados
+    const equipe = participacoes.filter((item) => item.idProjeto === projeto.id)
+    const criador = projeto.idUsuario === usuarioSelecionado
+    const ativo = projeto.status === 'EM_ANDAMENTO'
+    const minha = equipe.find((item) => item.idUsuario === usuarioSelecionado)
+    const convidados = usuarios.filter((pessoa) => !equipe.some((item) => item.idUsuario === pessoa.id)
+        && pessoa.id !== projeto.idUsuario)
+    const entregas = contribuicoes.filter((item) => equipe.some((pessoa) => pessoa.id === item.idParticipacao) &&
+        (item.situacao === 'SUBMETIDA' || item.idParticipacao === minha?.id))
+    const nome = (idUsuario) => usuarios.find((pessoa) => pessoa.id === idUsuario)?.nome ?? 'Usuário ' + idUsuario
+    const identidade = '?idSolicitante=' + usuarioSelecionado
+    const proximoStatus = projeto.status === 'RASCUNHO' ? 'EM_ANDAMENTO' : ativo ? 'CONCLUIDO' : null
 
-        setCarregando(true)
-        setErro('')
-
-        fetch(`/api/projetos/${id}`)
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Não foi possível carregar o projeto.')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                if (!cancelado) {
-                    setProjeto(dados)
-                }
-            })
-            .catch(() => {
-                if (!cancelado) {
-                    setErro('Erro ao carregar os detalhes do projeto.')
-                }
-            })
-            .finally(() => {
-                if (!cancelado) {
-                    setCarregando(false)
-                }
-            })
-
-        return () => {
-            cancelado = true
-        }
-    }, [id])
-
-    useEffect(() => {
-        let cancelado = false
-
-        setParticipacoes([])
-
-        fetch('/api/participacoes')
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar participações')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                if (!cancelado) {
-                    const participantesDoProjeto = dados.filter(
-                        (participacao) =>
-                            participacao.idProjeto === Number(id)
-                    )
-
-                    setParticipacoes(participantesDoProjeto)
-                }
-            })
-            .catch((erro) => {
-                if (!cancelado) {
-                    console.error('Erro ao carregar participações:', erro)
-                }
-            })
-
-        return () => {
-            cancelado = true
-        }
-    }, [id])
-
-    useEffect(() => {
-        let cancelado = false
-
-        fetch('/api/usuarios')
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar usuários')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                if (!cancelado) {
-                    setUsuarios(dados)
-                }
-            })
-            .catch((erro) => {
-                console.error('Erro ao carregar usuários:', erro)
-            })
-
-        return () => {
-            cancelado = true
-        }
-    }, [])
-
-    useEffect(() => {
-        const controller = new AbortController()
-
-        setContribuicoes([])
-
-        fetch('/api/contribuicoes', {
-            signal: controller.signal
-        })
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar contribuições')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                setContribuicoes(dados)
-            })
-            .catch((erro) => {
-                if (erro.name !== 'AbortError') {
-                    console.error('Erro ao carregar contribuições:', erro)
-                }
-            })
-
-        return () => {
-            controller.abort()
-        }
-    }, [id])
-
-    useEffect(() => {
-        const controller = new AbortController()
-
-        setCarregandoValidacoes(true)
-        setErroValidacoes('')
-        setValidacoes([])
-
-        fetch('/api/validacoes', {
-            signal: controller.signal
-        })
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar validações')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                setValidacoes(dados)
-            })
-            .catch((erro) => {
-                if (erro.name !== 'AbortError') {
-                    setErroValidacoes(
-                        'Não foi possível carregar as validações.'
-                    )
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setCarregandoValidacoes(false)
-                }
-            })
-
-        return () => {
-            controller.abort()
-        }
-    }, [id])
-
-    const participacaoUsuarioAtual = participacoes.find(
-        (participacao) =>
-            participacao.idUsuario === usuarioSelecionado &&
-            participacao.status === 'ACEITA'
-    )
-
-    const idsParticipacoes = participacoes.map(
-        (participacao) => participacao.id
-    )
-
-    const contribuicoesDoProjeto = contribuicoes.filter(
-        (contribuicao) =>
-            idsParticipacoes.includes(contribuicao.idParticipacao)
-    )
-
-    const podeValidarContribuicao = (contribuicao) => {
-        const usuarioJaValidou = validacoes.some(
-            (validacao) =>
-                validacao.idContribuicao === contribuicao.id &&
-                validacao.idUsuario === usuarioSelecionado &&
-                validacao.revisaoContribuicao === contribuicao.revisao
-        )
-
-        return (
-            usuarioSelecionado !== null &&
-            participacaoUsuarioAtual !== undefined &&
-            contribuicao.idParticipacao !== participacaoUsuarioAtual.id &&
-            contribuicao.situacao === 'SUBMETIDA' &&
-            !carregandoValidacoes &&
-            !erroValidacoes &&
-            !usuarioJaValidou
-        )
-    }
-
-    const validarContribuicao = async (idContribuicao) => {
-        if (validandoId !== null || usuarioSelecionado === null) {
-            return
-        }
-
-        setValidandoId(idContribuicao)
-        setMensagemValidacao('')
-
-        try {
-            const resposta = await fetch('/api/validacoes', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    idContribuicao: idContribuicao,
-                    idUsuario: usuarioSelecionado
-                })
-            })
-
-            if (!resposta.ok) {
-                throw new Error('Não foi possível validar a contribuição.')
-            }
-
-            const novaValidacao = await resposta.json()
-
-            setValidacoes((validacoesAnteriores) => [
-                ...validacoesAnteriores,
-                novaValidacao
-            ])
-
-            setMensagemValidacao('Contribuição validada com sucesso.')
-
-        } catch (erro) {
-            setMensagemValidacao(erro.message)
-        } finally {
-            setValidandoId(null)
-        }
-    }
-
-    if (carregando) {
-        return <section><p>Carregando projeto...</p></section>
-    }
-
-    if (erro) {
-        return <section><p role="alert">{erro}</p></section>
-    }
-
-    if (!projeto) {
-        return <section><p>Projeto não encontrado.</p></section>
-    }
-
-    return (
-        <section>
-            <Link to="/projetos">Voltar para projetos</Link>
-
-            <h2>{projeto.titulo}</h2>
-
-            {mensagemValidacao && (
-                <p role="status">
-                    {mensagemValidacao}
-                </p>
-            )}
-
-            <p><strong>Descrição:</strong> {projeto.descricao}</p>
-            <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
-            <p><strong>Contexto:</strong> {projeto.contexto}</p>
-
-            <p>
-                <strong>Status:</strong>{' '}
-                {projeto.status === 'EM_ANDAMENTO'
-                    ? 'Em andamento'
-                    : projeto.status === 'CONCLUIDO'
-                        ? 'Concluído'
-                        : 'Rascunho'}
-            </p>
-
-            <p>
-                <strong>ID do criador:</strong> {projeto.idUsuario}
-            </p>
-
-            <div className="participantes-projeto">
-                <h3>Participações no projeto</h3>
-
-                {participacoes.length === 0 ? (
-                    <p>Nenhuma participação encontrada.</p>
-                ) : (
-                    <div className="lista-participantes">
-                        {participacoes.map((participacao) => (
-                            <article key={participacao.id}>
-
-                                <h4>
-                                    {usuarios.find(
-                                        (usuario) => usuario.id === participacao.idUsuario
-                                    )?.nome ?? `Usuário ${participacao.idUsuario}`}
-                                </h4>
-
-                                <p>
-                                    <strong>Função:</strong> {participacao.papel}
-                                </p>
-
-                                <p>
-                                    <strong>Responsabilidades:</strong>{' '}
-                                    {participacao.descricaoPapel}
-                                </p>
-
-                                <p>
-                                    <strong>Status:</strong>{' '}
-                                    {participacao.status === 'ACEITA'
-                                        ? 'Aceita'
-                                        : participacao.status === 'RECUSADA'
-                                            ? 'Recusada'
-                                            : participacao.status === 'PENDENTE'
-                                                ? 'Pendente'
-                                                : participacao.status}
-                                </p>
-                            </article>
-                        ))}
-                    </div>
-                )}
+    return <section>
+        <Link to="/projetos">Voltar para projetos</Link>
+        <h2>{projeto.titulo}</h2>
+        <Feedback acao={acao} />
+        <p><strong>Descrição:</strong> {projeto.descricao}</p>
+        <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
+        <p><strong>Contexto:</strong> {projeto.contexto}</p>
+        <p><strong>Status:</strong> {statusProjeto[projeto.status] ?? projeto.status}</p>
+        <p><strong>Criador:</strong> {nome(projeto.idUsuario)}</p>
+        {criador && <>
+            <details>
+                <summary>Editar projeto</summary>
+                <FormularioProjeto projeto={projeto} idUsuario={usuarioSelecionado} acao={acao} />
+            </details>
+            {proximoStatus && <button disabled={acao.ocupado} onClick={() => {
+                if (ativo && !window.confirm('Concluir o projeto e encerrar novos convites e contribuições?')) return
+                acao.executar(() => salvarProjeto(projeto, usuarioSelecionado, { ...projeto, status: proximoStatus }),
+                    ativo ? 'Projeto concluído.' : 'Projeto ativado.')
+            }}>{ativo ? 'Concluir projeto' : 'Ativar projeto'}</button>}
+            {equipe.every((item) => item.idUsuario === projeto.idUsuario) &&
+                !contribuicoes.some((item) => equipe.some((pessoa) => pessoa.id === item.idParticipacao)) &&
+                <button disabled={acao.ocupado} onClick={() => {
+                    if (window.confirm('Excluir este projeto?')) acao.executar(
+                        () => api('projetos/' + projeto.id + '?idUsuario=' + usuarioSelecionado, 'DELETE'),
+                        'Projeto excluído.', () => navegar('/projetos'))
+                }}>Excluir projeto</button>}
+        </>}
+        <div className="participantes-projeto">
+            <h3>Participações no projeto</h3>
+            {criador && ativo && (convidados.length ? <details>
+                <summary>Convidar participante</summary>
+                <Formulario campos={[{ nome: 'idUsuario', rotulo: 'Usuário convidado', required: true,
+                    opcoes: convidados.map((pessoa) => [pessoa.id, pessoa.nome]) }, ...camposPapel]}
+                    acao={acao} botao="Enviar convite" onSalvar={({ idUsuario, ...papel }) => acao.executar(
+                        () => api('participacoes' + identidade, 'POST',
+                            { ...papel, idProjeto: projeto.id, idUsuario: Number(idUsuario) }), 'Convite enviado.')} />
+            </details> : <p>Todos os usuários disponíveis já têm uma participação neste projeto.</p>)}
+            {!equipe.length && <p>Nenhuma participação encontrada.</p>}
+            <div className="lista-participantes">
+                {equipe.map((item) => <article key={item.id}>
+                    <h4>{nome(item.idUsuario)}</h4>
+                    <p>{item.papel} · {estadosParticipacao[item.status] ?? item.status}</p>
+                    <p>{item.descricaoPapel}</p>
+                    {item.id === minha?.id && item.status === 'PENDENTE' &&
+                        <Link to="/participacoes">Responder ao convite</Link>}
+                    {item.id === minha?.id && item.status === 'ACEITA' &&
+                        <Link to={'/experiencias/' + item.id}>Ver Experience Card</Link>}
+                    {criador && item.idUsuario !== projeto.idUsuario && item.status !== 'REMOVIDA' && <>
+                        <details>
+                            <summary>Editar papel</summary>
+                            <Formulario campos={camposPapel} valores={item} acao={acao} botao="Salvar papel"
+                                onSalvar={(papel) => acao.executar(
+                                    () => api('participacoes/' + item.id + identidade, 'PUT', papel), 'Papel atualizado.')} />
+                        </details>
+                        <button disabled={acao.ocupado} onClick={() => {
+                            if (window.confirm('Remover esta participação?')) acao.executar(
+                                () => api('participacoes/' + item.id + identidade, 'DELETE'), 'Participação removida.')
+                        }}>Remover participação</button>
+                    </>}
+                </article>)}
             </div>
-
-            <div className="contribuicoes-projeto">
-                <h3>Contribuições do projeto</h3>
-
-                {contribuicoesDoProjeto.length === 0 ? (
-                    <p>Nenhuma contribuição encontrada neste projeto.</p>
-                ) : (
-                    <div className="lista-contribuicoes">
-                        {contribuicoesDoProjeto.map((contribuicao) => (
-                            <article key={contribuicao.id}>
-                                <h4>{contribuicao.titulo}</h4>
-
-                                <p>
-                                    <strong>Descrição:</strong>{' '}
-                                    {contribuicao.descricao}
-                                </p>
-
-                                <p>
-                                    <strong>Tecnologias:</strong>{' '}
-                                    {contribuicao.tecnologias || 'Não informadas'}
-                                </p>
-
-                                <p>
-                                    <strong>Situação:</strong>{' '}
-                                    {contribuicao.situacao}
-                                </p>
-
-                                <p>
-                                    <strong>Revisão:</strong>{' '}
-                                    {contribuicao.revisao}
-                                </p>
-
-                                {podeValidarContribuicao(contribuicao) && (
-                                    <button
-                                        type="button"
-                                        disabled={validandoId !== null}
-                                        onClick={() => validarContribuicao(contribuicao.id)}
-                                    >
-                                        {validandoId === contribuicao.id
-                                            ? 'Validando...'
-                                            : 'Validar contribuição'}
-                                    </button>
-                                )}
-
-                            </article>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-        </section>
-    )
+        </div>
+        <h3>Contribuições do projeto</h3>
+        {ativo && minha?.status === 'ACEITA' && <Link to={'/contribuicoes?projeto=' + projeto.id}>
+            Registrar contribuição neste projeto
+        </Link>}
+        {!entregas.length && <p>Nenhuma contribuição disponível.</p>}
+        {entregas.map((item) => <Contribuicao key={item.id} item={item} projeto={projeto}
+            autor={equipe.find((pessoa) => pessoa.id === item.idParticipacao)}
+            usuario={{ id: usuarioSelecionado, aceito: minha?.status === 'ACEITA' }} usuarios={usuarios}
+            evidencias={evidencias.filter((evidencia) => evidencia.idContribuicao === item.id)}
+            validacoes={validacoes.filter((validacao) => validacao.idContribuicao === item.id)} acao={acao} />)}
+    </section>
 }
-
-export default DetalheProjeto

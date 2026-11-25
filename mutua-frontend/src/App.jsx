@@ -1,4 +1,3 @@
-
 import { Link, Routes, Route } from 'react-router'
 import './App.css'
 import { useState } from 'react'
@@ -10,19 +9,17 @@ import Participacoes from './pages/Participacoes'
 import Contribuicoes from './pages/Contribuicoes'
 import ExperienceCard from './pages/ExperienceCard'
 import Experiencias from './pages/Experiencias'
+import Inicio from './pages/Inicio'
 
-
-function PaginaTemporaria({ titulo }) {
-  return (
-    <section>
-      <h2>{titulo}</h2>
-      <p>Esta área será desenvolvida nas próximas etapas.</p>
-    </section>
-  )
-}
 
 function App() {
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null)
+  const [versaoUsuarios, setVersaoUsuarios] = useState(0)
+
+  function atualizarUsuario(usuario) {
+    setUsuarioSelecionado(usuario.id)
+    setVersaoUsuarios((versao) => versao + 1)
+  }
 
   return (
     <div className="mutua-app">
@@ -32,6 +29,7 @@ function App() {
         <p>Conecte talentos. Crie oportunidades.</p>
 
         <SeletorUsuario
+          key={versaoUsuarios}
           usuarioSelecionado={usuarioSelecionado}
           onSelecionar={setUsuarioSelecionado}
         />
@@ -47,32 +45,25 @@ function App() {
       </header>
 
       <main>
-        <Routes>
+        <Routes key={usuarioSelecionado ?? 'visitante'}>
 
           <Route
             path="/"
             element={
-              <section>
-                <h2>Suas experiências merecem ser vistas.</h2>
-                <p>
-                  Organize projetos colaborativos, registre
-                  suas contribuições, adicione evidências
-                  e receba confirmações dos participantes.
-                </p>
-              </section>
+              <Inicio usuarioSelecionado={usuarioSelecionado} />
             }
           />
 
           <Route
             path="/perfil"
             element={
-              <Perfil usuarioSelecionado={usuarioSelecionado} />
+              <Perfil usuarioSelecionado={usuarioSelecionado} onSalvar={atualizarUsuario} />
             }
           />
 
           <Route
             path="/projetos"
-            element={<Projetos />}
+            element={<Projetos usuarioSelecionado={usuarioSelecionado} />}
           />
 
           <Route

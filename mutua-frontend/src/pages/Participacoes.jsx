@@ -1,146 +1,43 @@
-
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { api, useDados, useAcao } from '../api'
+import { Feedback } from '../components/Acoes'
 
-function Participacoes({ usuarioSelecionado }) {
-    const [participacoes, setParticipacoes] = useState([])
-    const [projetos, setProjetos] = useState([])
-    const [carregando, setCarregando] = useState(false)
-    const [erro, setErro] = useState('')
+import { estadosParticipacao } from '../participacoes'
 
-    useEffect(() => {
-        if (usuarioSelecionado === null) {
-            setParticipacoes([])
-            setCarregando(false)
-            setErro('')
-            return
-        }
+export default function Participacoes({ usuarioSelecionado }) {
+    const { dados, erro, recarregar } = useDados(['participacoes', 'projetos'])
+    const acao = useAcao(recarregar)
+    const [participacoes = [], projetos = []] = dados ?? []
+    const minhas = participacoes.filter((item) => item.idUsuario === usuarioSelecionado)
 
-        let cancelado = false
-
-        setCarregando(true)
-        setErro('')
-
-        fetch('/api/participacoes')
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar participações')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                if (!cancelado) {
-                    const minhasParticipacoes = dados.filter(
-                        (participacao) =>
-                            participacao.idUsuario === usuarioSelecionado
-                    )
-
-                    setParticipacoes(minhasParticipacoes)
-                }
-            })
-            .catch(() => {
-                if (!cancelado) {
-                    setErro('Não foi possível carregar as participações.')
-                }
-            })
-            .finally(() => {
-                if (!cancelado) {
-                    setCarregando(false)
-                }
-            })
-
-        return () => {
-            cancelado = true
-        }
-    }, [usuarioSelecionado])
-
-    useEffect(() => {
-        let cancelado = false
-
-        fetch('/api/projetos')
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao buscar projetos')
-                }
-
-                return resposta.json()
-            })
-            .then((dados) => {
-                if (!cancelado) {
-                    setProjetos(dados)
-                }
-            })
-            .catch(() => {
-                if (!cancelado) {
-                    setProjetos([])
-                }
-            })
-
-        return () => {
-            cancelado = true
-        }
-    }, [])
-
-    if (usuarioSelecionado === null) {
-        return (
-            <section>
-                <h2>Minhas participações</h2>
-                <p>Selecione um usuário de demonstração.</p>
-            </section>
-        )
+    function responder(item, aceitar) {
+        acao.executar(() => api(
+            'participacoes/' + item.id + '/resposta?idSolicitante=' + usuarioSelecionado,
+            'PATCH', { aceitar }
+        ), aceitar ? 'Convite aceito.' : 'Convite recusado.')
     }
 
-    if (carregando) {
-        return <section><p>Carregando participações...</p></section>
-    }
-
-    if (erro) {
-        return <section><p role="alert">{erro}</p></section>
-    }
-
-    return (
-        <section>
-            <h2>Minhas participações</h2>
-
-            {participacoes.length === 0 ? (
-                <p>Você ainda não possui participações registradas.</p>
-            ) : (
-                <div className="lista-participacoes">
-                    {participacoes.map((participacao) => (
-                        <article key={participacao.id}>
-                            <h3>{participacao.papel}</h3>
-
-                            <p>
-                                <strong>Projeto:</strong>{' '}
-                                <Link to={`/projetos/${participacao.idProjeto}`}>
-                                    {projetos.find(
-                                        (projeto) => projeto.id === participacao.idProjeto
-                                    )?.titulo ?? `Projeto ${participacao.idProjeto}`}
+    return <section>
+        <h2>Minhas participações</h2>
+        <Feedback acao={acao} />
+        {usuarioSelecionado === null ? <p>Selecione um usuário de demonstração.</p> :
+            erro ? <p role="alert">{erro}</p> :
+                !dados ? <p role="status">Carregando participações...</p> :
+                    minhas.length === 0 ? <p>Você ainda não possui participações registradas.</p> :
+                        <div className="lista-participacoes">
+                            {minhas.map((item) => <article key={item.id}>
+                                <h3>{item.papel || 'Participante'}</h3>
+                                <Link to={'/projetos/' + item.idProjeto}>
+                                    {projetos.find((projeto) => projeto.id === item.idProjeto)?.titulo ??
+                                        'Projeto ' + item.idProjeto}
                                 </Link>
-                            </p>
-
-                            <p>
-                                <strong>Responsabilidades:</strong>{' '}
-                                {participacao.descricaoPapel}
-                            </p>
-
-                            <p>
-                                <strong>Status:</strong>{' '}
-                                {participacao.status === 'ACEITA'
-                                    ? 'Aceita'
-                                    : participacao.status === 'RECUSADA'
-                                        ? 'Recusada'
-                                        : participacao.status === 'PENDENTE'
-                                            ? 'Pendente'
-                                            : participacao.status}
-                            </p>
-                        </article>
-                    ))}
-                </div>
-            )}
-        </section>
-    )
+                                <p>{item.descricaoPapel}</p>
+                                <p><strong>Status:</strong> {estadosParticipacao[item.status] ?? item.status}</p>
+                                {item.status === 'PENDENTE' && <>
+                                    <button disabled={acao.ocupado} onClick={() => responder(item, true)}>Aceitar convite</button>
+                                    <button disabled={acao.ocupado} onClick={() => responder(item, false)}>Recusar convite</button>
+                                </>}
+                            </article>)}
+                        </div>}
+    </section>
 }
-
-export default Participacoes

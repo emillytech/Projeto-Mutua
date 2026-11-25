@@ -2,13 +2,13 @@
 package com.mutua.backend.service;
 
 import com.mutua.backend.repository.ContribuicaoRepository;
-import com.mutua.backend.repository.ParticipacaoRepository;
 import org.springframework.stereotype.Service;
 import com.mutua.backend.dto.ContribuicaoCadastroRequest;
 import com.mutua.backend.dto.ContribuicaoResponse;
 import com.mutua.backend.model.Contribuicao;
 import com.mutua.backend.model.Participacao;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
@@ -21,37 +21,34 @@ import com.mutua.backend.repository.EvidenciaRepository;
 public class ContribuicaoService {
 
     private final ContribuicaoRepository contribuicaoRepository;
-    private final ParticipacaoRepository participacaoRepository;
     private final EvidenciaRepository evidenciaRepository;
+
+    private final BloqueioProjeto bloqueioProjeto;
 
     public ContribuicaoService(
             ContribuicaoRepository contribuicaoRepository,
-            ParticipacaoRepository participacaoRepository,
-            EvidenciaRepository evidenciaRepository) {
+            EvidenciaRepository evidenciaRepository,
+            BloqueioProjeto bloqueioProjeto) {
 
         this.contribuicaoRepository = contribuicaoRepository;
-        this.participacaoRepository = participacaoRepository;
         this.evidenciaRepository = evidenciaRepository;
+        this.bloqueioProjeto = bloqueioProjeto;
     }
 
-    @Transactional
-    public ContribuicaoResponse cadastrar(ContribuicaoCadastroRequest dados) {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ContribuicaoResponse cadastrar(ContribuicaoCadastroRequest dados, Integer idUsuario) {
 
-        Participacao participacao = participacaoRepository
-                .findById(dados.idParticipacao())
+        Participacao participacao = bloqueioProjeto
+                .participacaoParaAlteracao(dados.idParticipacao())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Participação não encontrada"));
 
-        if (!"ACEITA".equals(participacao.getStatus())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "A participação precisa estar aceita para registrar contribuições");
-        }
-
         Contribuicao contribuicao = new Contribuicao();
-
         contribuicao.setParticipacao(participacao);
+
+        validarAutoria(contribuicao, idUsuario);
+        validarParticipacaoAceita(participacao);
         validarProjetoEmAndamento(contribuicao);
         contribuicao.setTitulo(dados.titulo());
         contribuicao.setDescricao(dados.descricao());
@@ -97,18 +94,18 @@ public class ContribuicaoService {
                 .map(this::converterParaResponse);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<ContribuicaoResponse> atualizar(
             Integer id,
             ContribuicaoAtualizacaoRequest dados,
             Integer idUsuario) {
 
-        return contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(id)
+        return bloqueioProjeto.contribuicaoParaAlteracao(id)
                 .map(contribuicao -> {
 
                     validarProjetoEmAndamento(contribuicao);
                     validarAutoria(contribuicao, idUsuario);
+                    validarParticipacaoAceita(contribuicao.getParticipacao());
 
                     contribuicao.setTitulo(dados.titulo());
                     contribuicao.setDescricao(dados.descricao());
@@ -128,11 +125,10 @@ public class ContribuicaoService {
                 });
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean excluir(Integer id, Integer idUsuario) {
 
-        Optional<Contribuicao> encontrada = contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(id);
+        Optional<Contribuicao> encontrada = bloqueioProjeto.contribuicaoParaAlteracao(id);
 
         if (encontrada.isEmpty()) {
             return false;
@@ -142,6 +138,7 @@ public class ContribuicaoService {
 
         validarProjetoEmAndamento(contribuicao);
         validarAutoria(contribuicao, idUsuario);
+        validarParticipacaoAceita(contribuicao.getParticipacao());
 
         LocalDateTime agora = LocalDateTime.now();
 
@@ -153,22 +150,15 @@ public class ContribuicaoService {
         return true;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<ContribuicaoResponse> submeter(
             Integer id, Integer idUsuario) {
 
-        return contribuicaoRepository
-                .findByIdAndExcluidaEmIsNull(id)
+        return bloqueioProjeto.contribuicaoParaAlteracao(id)
                 .map(contribuicao -> {
 
-                    Integer idAutor = contribuicao.getParticipacao()
-                            .getUsuario().getId();
-
-                    if (!idAutor.equals(idUsuario)) {
-                        throw new ResponseStatusException(
-                                HttpStatus.FORBIDDEN,
-                                "Somente o autor pode submeter a contribuição");
-                    }
+                    validarAutoria(contribuicao, idUsuario);
+                    validarParticipacaoAceita(contribuicao.getParticipacao());
 
                     validarProjetoEmAndamento(contribuicao);
 
@@ -204,6 +194,13 @@ public class ContribuicaoService {
 
                     return converterParaResponse(salva);
                 });
+    }
+
+    static void validarParticipacaoAceita(Participacao participacao) {
+        if (!"ACEITA".equals(participacao.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "A participação precisa estar aceita para produzir contribuições");
+        }
     }
 
     private void validarAutoria(

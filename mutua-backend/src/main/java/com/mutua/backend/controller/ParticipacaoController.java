@@ -25,9 +25,10 @@ public class ParticipacaoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ParticipacaoResponse cadastrar(
-           @Valid @RequestBody ParticipacaoCadastroRequest dados) {
+           @Valid @RequestBody ParticipacaoCadastroRequest dados,
+           @RequestParam Integer idSolicitante) {
 
-        return participacaoService.cadastrar(dados);
+        return participacaoService.cadastrar(dados, idSolicitante);
     }
 
     @GetMapping
@@ -47,27 +48,31 @@ public class ParticipacaoController {
     @PatchMapping("/{id}/resposta")
     public ResponseEntity<ParticipacaoResponse> responderConvite(
            @PathVariable Integer id,
-           @Valid @RequestBody ParticipacaoRespostaRequest dados) {
+           @Valid @RequestBody ParticipacaoRespostaRequest dados,
+           @RequestParam Integer idSolicitante) {
 
         return ResponseEntity.ok(
-            participacaoService.responderConvite(id, dados)
+            participacaoService.responderConvite(id, dados, idSolicitante)
         );
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ParticipacaoResponse> atualizar(
            @PathVariable Integer id,
-           @Valid @RequestBody ParticipacaoAtualizacaoRequest dados) {
+           @Valid @RequestBody ParticipacaoAtualizacaoRequest dados,
+           @RequestParam Integer idSolicitante) {
 
         return ResponseEntity.of(
-            participacaoService.atualizar(id, dados)
+            participacaoService.atualizar(id, dados, idSolicitante)
         );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Integer id,
+            @RequestParam Integer idSolicitante) {
 
-        boolean excluido = participacaoService.excluir(id);
+        boolean excluido = participacaoService.excluir(id, idSolicitante);
 
         if (!excluido) {
             return ResponseEntity.notFound().build();

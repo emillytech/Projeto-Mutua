@@ -2,6 +2,7 @@
 package com.mutua.backend.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public record ValidacaoCadastroRequest(
 
@@ -9,6 +10,10 @@ public record ValidacaoCadastroRequest(
     Integer idContribuicao,
 
     @NotNull(message = "O usuário validador é obrigatório")
-    Integer idUsuario
+    Integer idUsuario,
+
+    @NotNull(message = "A revisão visualizada é obrigatória")
+    @Positive(message = "A revisão visualizada deve ser positiva")
+    Integer revisaoEsperada
 
 ) {}

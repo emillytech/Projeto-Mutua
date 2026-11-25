@@ -6,10 +6,13 @@ import com.mutua.backend.repository.UsuarioRepository;
 import com.mutua.backend.repository.ProjetoRepository;
 import org.springframework.stereotype.Service;
 import com.mutua.backend.model.Participacao;
+import com.mutua.backend.model.Projeto;
+import com.mutua.backend.repository.ValidacaoRepository;
 import com.mutua.backend.dto.ParticipacaoCadastroRequest;
 import com.mutua.backend.dto.ParticipacaoResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,34 +29,47 @@ public class ParticipacaoService {
     private final ProjetoRepository projetoRepository;
     private final ContribuicaoRepository contribuicaoRepository;
 
+    private final ValidacaoRepository validacaoRepository;
+
+    private final BloqueioProjeto bloqueioProjeto;
+
     public ParticipacaoService(
             ParticipacaoRepository participacaoRepository,
             UsuarioRepository usuarioRepository,
             ProjetoRepository projetoRepository,
-            ContribuicaoRepository contribuicaoRepository) {
+            ContribuicaoRepository contribuicaoRepository,
+            ValidacaoRepository validacaoRepository,
+            BloqueioProjeto bloqueioProjeto) {
 
         this.participacaoRepository = participacaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.projetoRepository = projetoRepository;
         this.contribuicaoRepository = contribuicaoRepository;
+        this.validacaoRepository = validacaoRepository;
+        this.bloqueioProjeto = bloqueioProjeto;
     }
 
     @Transactional
-    public ParticipacaoResponse cadastrar(ParticipacaoCadastroRequest dados) {
+    public ParticipacaoResponse cadastrar(ParticipacaoCadastroRequest dados, Integer idSolicitante) {
 
-        var usuario = usuarioRepository.findById(dados.idUsuario())
-           .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Usuário não encontrado"
-            ));
-
-        var projeto = projetoRepository.findById(dados.idProjeto())
+        var projeto = projetoRepository.buscarParaAlteracao(dados.idProjeto())
            .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Projeto não encontrado"
             ));
 
-        if (projeto.getUsuario().getId().equals(dados.idUsuario())) { 
+        validarCriador(projeto, idSolicitante);
+
+        if (!"EM_ANDAMENTO".equals(projeto.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Somente projetos em andamento podem receber convites");
+        }
+
+        var usuario = usuarioRepository.findById(dados.idUsuario())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+
+        if (projeto.getUsuario().getId().equals(dados.idUsuario())) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "O criador do projeto não precisa receber um convite"
@@ -101,17 +117,22 @@ public class ParticipacaoService {
     }
 
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ParticipacaoResponse responderConvite(
-            Integer id, ParticipacaoRespostaRequest dados) {
+            Integer id, ParticipacaoRespostaRequest dados, Integer idSolicitante) {
 
-      Participacao participacao = participacaoRepository.findById(id)
+      Participacao participacao = bloqueioProjeto.participacaoParaAlteracao(id)
        .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND,
             "Participação não encontrada"
         ));
 
-       if (!"PENDENTE".equals(participacao.getStatus())) {
+        if (!participacao.getUsuario().getId().equals(idSolicitante)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Somente o destinatário pode responder ao convite");
+        }
+
+        if (!"PENDENTE".equals(participacao.getStatus())) {
            throw new ResponseStatusException(
               HttpStatus.CONFLICT,
               "Este convite já foi respondido"
@@ -131,11 +152,12 @@ public class ParticipacaoService {
         return converterParaResponse(salva);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<ParticipacaoResponse> atualizar(
-            Integer id, ParticipacaoAtualizacaoRequest dados) {
+            Integer id, ParticipacaoAtualizacaoRequest dados, Integer idSolicitante) {
 
-        return participacaoRepository.findById(id).map(participacao -> {
+        return bloqueioProjeto.participacaoParaAlteracao(id).map(participacao -> {
+            validarCriador(participacao.getProjeto(), idSolicitante);
 
             participacao.setPapel(dados.papel());
             participacao.setDescricaoPapel(dados.descricaoPapel());
@@ -147,16 +169,18 @@ public class ParticipacaoService {
     }
 
     
-    @Transactional
-    public boolean excluir(Integer id) {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public boolean excluir(Integer id, Integer idSolicitante) {
 
-        Participacao participacao = participacaoRepository
-                .findById(id)
+        Participacao participacao = bloqueioProjeto
+                .participacaoParaAlteracao(id)
                 .orElse(null);
 
         if (participacao == null) {
             return false;
         }
+
+        validarCriador(participacao.getProjeto(), idSolicitante);
 
         Integer idCriador = participacao.getProjeto()
                 .getUsuario().getId();
@@ -171,17 +195,28 @@ public class ParticipacaoService {
             );
         }
 
-        // Preserva participações que possuem contribuições
-        if (contribuicaoRepository.existsByParticipacao_Id(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "A participação possui contribuições e não pode ser excluída"
-            );
+        if ("REMOVIDA".equals(participacao.getStatus())) {
+            return true;
         }
 
-        participacaoRepository.delete(participacao);
+        if (!"PENDENTE".equals(participacao.getStatus())
+                || participacao.getDataResposta() != null
+                || contribuicaoRepository.existsByParticipacao_Id(id)
+                || validacaoRepository.existsByUsuario_IdAndContribuicao_Participacao_Projeto_Id(
+                        idParticipante, participacao.getProjeto().getId())) {
+            participacao.setStatus("REMOVIDA");
+        } else {
+            participacaoRepository.delete(participacao);
+        }
 
         return true;
+    }
+
+    private void validarCriador(Projeto projeto, Integer idSolicitante) {
+        if (!projeto.getUsuario().getId().equals(idSolicitante)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Somente o criador pode administrar as participações");
+        }
     }
 
     private ParticipacaoResponse converterParaResponse(Participacao participacao) {
