@@ -16,11 +16,15 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import com.mutua.backend.dto.EvidenciaAtualizacaoRequest;
 import java.time.LocalDateTime;
 
 @Service
 public class EvidenciaService {
+
+    private static final Set<String> TIPOS = Set.of(
+            "REPOSITORIO", "DEPLOY", "FIGMA", "DOCUMENTO", "APRESENTACAO", "VIDEO", "OUTRO");
 
     private final EvidenciaRepository evidenciaRepository;
     private final ContribuicaoRepository contribuicaoRepository;
@@ -50,6 +54,7 @@ public class EvidenciaService {
 
         validarEscrita(contribuicao, idUsuario);
         
+        validarTipo(dados.tipo());
         validarUrl(dados.url());
 
         Evidencia evidencia = new Evidencia();
@@ -71,6 +76,19 @@ public class EvidenciaService {
                 salva.getTitulo(),
                 salva.getUrl(),
                 salva.getDescricao());
+    }
+
+    private void validarTipo(String tipo) {
+        if (tipo == null || !TIPOS.contains(tipo)) {
+            throw new TipoInvalidoException();
+        }
+    }
+
+    public static class TipoInvalidoException extends ResponseStatusException {
+        public TipoInvalidoException() {
+            super(HttpStatus.BAD_REQUEST,
+                    "Tipo de evidência inválido. Use REPOSITORIO, DEPLOY, FIGMA, DOCUMENTO, APRESENTACAO, VIDEO ou OUTRO.");
+        }
     }
 
     private void validarUrl(String url) {
@@ -130,6 +148,7 @@ public class EvidenciaService {
 
                     validarEscrita(evidencia.getContribuicao(), idUsuario);
 
+                    validarTipo(dados.tipo());
                     validarUrl(dados.url());
 
                     evidencia.setTipo(dados.tipo());

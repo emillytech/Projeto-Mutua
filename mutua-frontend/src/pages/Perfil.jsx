@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { api, useAcao, useDados } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 
@@ -11,6 +12,7 @@ const camposPerfil = [
     { nome: 'tituloProfissional', rotulo: 'Título profissional', maxLength: 100 },
     { nome: 'bio', rotulo: 'Biografia', longo: true, maxLength: 500 },
     { nome: 'areaInteresse', rotulo: 'Área de interesse', maxLength: 100 },
+    { nome: 'habilidades', rotulo: 'Habilidades informadas por você', longo: true, maxLength: 300 },
     { nome: 'cidade', rotulo: 'Cidade', maxLength: 100 },
     { nome: 'estado', rotulo: 'Estado (UF)', maxLength: 2 }
 ]
@@ -42,6 +44,7 @@ function PerfilSelecionado({ idUsuario, onSalvar }) {
     const [usuario] = dados
 
     return <>
+        <Link to={'/pessoas/' + idUsuario}>Ver perfil na demonstração</Link>
         <dl>
             {camposPerfil.map(({ nome, rotulo }) => <div key={nome}>
                 <dt>{rotulo}</dt>

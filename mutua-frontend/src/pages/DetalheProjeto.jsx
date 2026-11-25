@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, useDados, useAcao } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 import Contribuicao from '../components/Contribuicao'
@@ -14,8 +14,9 @@ const camposPapel = [
 export default function DetalheProjeto({ usuarioSelecionado }) {
     const { id } = useParams()
     const navegar = useNavigate()
+    const [parametros] = useSearchParams()
     const { dados, erro, recarregar } = useDados([
-        'projetos/' + id, 'participacoes', 'usuarios', 'contribuicoes', 'evidencias', 'validacoes'
+        'projetos/' + id, 'participacoes', 'pessoas/nomes', 'contribuicoes', 'evidencias', 'validacoes'
     ])
     const acao = useAcao(recarregar)
     if (erro) return <section><p role="alert">{erro}</p><Link to="/projetos">Voltar para projetos</Link></section>
@@ -31,6 +32,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
     const minha = equipe.find((item) => item.idUsuario === usuarioSelecionado)
     const convidados = usuarios.filter((pessoa) => !equipe.some((item) => item.idUsuario === pessoa.id)
         && pessoa.id !== projeto.idUsuario)
+    const preselecionado = convidados.find((pessoa) => String(pessoa.id) === parametros.get('convidar'))
     const entregas = contribuicoes.filter((item) => equipe.some((pessoa) => pessoa.id === item.idParticipacao) &&
         (item.situacao === 'SUBMETIDA' || item.idParticipacao === minha?.id))
     const nome = (idUsuario) => usuarios.find((pessoa) => pessoa.id === idUsuario)?.nome ?? 'Usuário ' + idUsuario
@@ -45,7 +47,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
         <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
         <p><strong>Contexto:</strong> {projeto.contexto}</p>
         <p><strong>Status:</strong> {statusProjeto[projeto.status] ?? projeto.status}</p>
-        <p><strong>Criador:</strong> {nome(projeto.idUsuario)}</p>
+        <p><strong>Criador:</strong> <Link to={'/pessoas/' + projeto.idUsuario}>{nome(projeto.idUsuario)}</Link></p>
         {criador && <>
             <details>
                 <summary>Editar projeto</summary>
@@ -66,18 +68,18 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
         </>}
         <div className="participantes-projeto">
             <h3>Participações no projeto</h3>
-            {criador && ativo && (convidados.length ? <details>
+            {criador && ativo && (convidados.length ? <details id="convite" key={preselecionado?.id ?? 'equipe'} open={Boolean(preselecionado)}>
                 <summary>Convidar participante</summary>
                 <Formulario campos={[{ nome: 'idUsuario', rotulo: 'Usuário convidado', required: true,
                     opcoes: convidados.map((pessoa) => [pessoa.id, pessoa.nome]) }, ...camposPapel]}
-                    acao={acao} botao="Enviar convite" onSalvar={({ idUsuario, ...papel }) => acao.executar(
+                    valores={{ idUsuario: preselecionado?.id }} acao={acao} botao="Enviar convite" onSalvar={({ idUsuario, ...papel }) => acao.executar(
                         () => api('participacoes' + identidade, 'POST',
                             { ...papel, idProjeto: projeto.id, idUsuario: Number(idUsuario) }), 'Convite enviado.')} />
             </details> : <p>Todos os usuários disponíveis já têm uma participação neste projeto.</p>)}
             {!equipe.length && <p>Nenhuma participação encontrada.</p>}
             <div className="lista-participantes">
                 {equipe.map((item) => <article key={item.id}>
-                    <h4>{nome(item.idUsuario)}</h4>
+                    <h4><Link to={'/pessoas/' + item.idUsuario}>{nome(item.idUsuario)}</Link></h4>
                     <p>{item.papel} · {estadosParticipacao[item.status] ?? item.status}</p>
                     <p>{item.descricaoPapel}</p>
                     {item.id === minha?.id && item.status === 'PENDENTE' &&

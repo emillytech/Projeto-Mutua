@@ -8,6 +8,7 @@ import com.mutua.backend.service.EvidenciaService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -21,6 +22,11 @@ public class EvidenciaController {
 
     public EvidenciaController(EvidenciaService evidenciaService) {
         this.evidenciaService = evidenciaService;
+    }
+
+    @ExceptionHandler(EvidenciaService.TipoInvalidoException.class)
+    public ProblemDetail tratarTipoInvalido(EvidenciaService.TipoInvalidoException erro) {
+        return erro.getBody();
     }
 
     @PostMapping

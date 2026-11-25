@@ -2,8 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { validacoesAtuais } from '../validacoes'
 
-function ExperienceCard() {
-    const { id } = useParams()
+function Cartao({ id }) {
     const [participacao, setParticipacao] = useState(null)
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState('')
@@ -25,10 +24,12 @@ function ExperienceCard() {
         setValidacoes([])
         setUsuarios([])
 
-        fetch(`/api/participacoes/${id}`, {
+        fetch(`/api/participacoes/${id}/experience-card`, {
             signal: controller.signal
         })
             .then((resposta) => {
+                if (resposta.status === 404) return null
+
                 if (!resposta.ok) {
                     throw new Error('Não foi possível carregar a participação.')
                 }
@@ -37,7 +38,7 @@ function ExperienceCard() {
             })
 
             .then(async (dados) => {
-                if (controller.signal.aborted) return
+                if (controller.signal.aborted || !dados) return
 
                 setParticipacao(dados)
 
@@ -121,7 +122,7 @@ function ExperienceCard() {
                 }
 
                 const respostaUsuarios = await fetch(
-                    '/api/usuarios',
+                    '/api/pessoas/nomes',
                     { signal: controller.signal }
                 )
 
@@ -169,13 +170,13 @@ function ExperienceCard() {
                 <p role="alert">{erro}</p>
             )}
 
-            {!carregando && !erro && participacao?.status === 'ACEITA' && (
+            {!carregando && !erro && participacao && (
                 <div>
                     <p><strong>ID:</strong> {participacao.id}</p>
 
                     <p>
                         <strong>Projeto:</strong>{' '}
-                        {projeto ? projeto.titulo : 'Projeto não carregado'}
+                        {projeto ? <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link> : 'Projeto não carregado'}
                     </p>
 
                     {projeto && (
@@ -214,9 +215,9 @@ function ExperienceCard() {
 
                     <p>
                         <strong>Participante:</strong>{' '}
-                        {usuarios.find(
-                            (usuario) => usuario.id === participacao.idUsuario
-                        )?.nome || 'Usuário não encontrado'}
+                        <Link to={'/pessoas/' + participacao.idUsuario}>
+                            {usuarios.find((usuario) => usuario.id === participacao.idUsuario)?.nome || 'Ver perfil'}
+                        </Link>
                     </p>
 
                     <p><strong>Papel:</strong> {participacao.papel}</p>
@@ -254,7 +255,7 @@ function ExperienceCard() {
                                 </p>
 
                                 <p>
-                                    <strong>Tecnologias:</strong>{' '}
+                                    <strong>Tecnologias usadas na contribuição:</strong>{' '}
                                     {contribuicao.tecnologias || 'Não informadas'}
                                 </p>
 
@@ -311,20 +312,15 @@ function ExperienceCard() {
                 </div>
             )}
 
-            {!carregando && !erro && participacao &&
-                participacao.status !== 'ACEITA' && (
-                    <p>
-                        Esta participação não está aceita e,
-                        portanto, não possui um Experience Card disponível.
-                    </p>
-                )}
-
             {!carregando && !erro && !participacao && (
-                <p>Participação não encontrada.</p>
+                <p>Experience Card indisponível para esta participação.</p>
             )}
         </section>
     )
 
 }
 
-export default ExperienceCard
+export default function ExperienceCard() {
+    const { id } = useParams()
+    return <Cartao key={id} id={id} />
+}

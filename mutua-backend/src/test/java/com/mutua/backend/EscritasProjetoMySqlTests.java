@@ -14,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -74,7 +75,7 @@ class EscritasProjetoMySqlTests {
     void edicaoDeContribuicaoEEvidenciaIncrementamSemPerderRevisao() throws Exception {
         var resultado = emConcorrencia(
                 () -> contribuicoes.atualizar(30, new ContribuicaoAtualizacaoRequest("Novo título", "Detalhes", null), 2).orElseThrow(),
-                () -> evidencias.atualizar(40, new EvidenciaAtualizacaoRequest("LINK", "Novo material", "https://example.test/novo", null), 2).orElseThrow());
+                () -> evidencias.atualizar(40, new EvidenciaAtualizacaoRequest("DOCUMENTO", "Novo material", "https://example.test/novo", null), 2).orElseThrow());
         assertEquals("Novo material", resultado.titulo());
         var atual = contribuicoes.buscarPorId(30).orElseThrow();
         assertEquals(3, atual.revisao());
@@ -99,7 +100,7 @@ class EscritasProjetoMySqlTests {
         assertEquals(400, confirmar(null));
         var status = emConcorrencia(
                 () -> evidencias.cadastrar(new EvidenciaCadastroRequest(
-                        30, "LINK", "Nova", "https://example.test/nova", null), 2),
+                        30, "DOCUMENTO", "Nova", "https://example.test/nova", null), 2),
                 () -> confirmar(1));
         assertEquals(409, status);
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM VALIDACAO", Integer.class));
@@ -118,6 +119,49 @@ class EscritasProjetoMySqlTests {
         assertEquals(1, contribuicoes.buscarPorId(30).orElseThrow().revisao());
         assertTrue(evidencias.buscarPorId(40).isPresent());
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM VALIDACAO WHERE revogadaEm IS NULL", Integer.class));
+    }
+
+    @Test
+    void cartaoExigeParticipacaoAceitaEProjetoVisivel() throws Exception {
+        try (var cliente = HttpClient.newHttpClient()) {
+            assertEquals(200, statusCartao(cliente, 20));
+            jdbc.update("UPDATE PROJETO SET status = 'CONCLUIDO' WHERE id = 10");
+            assertEquals(200, statusCartao(cliente, 20));
+            jdbc.update("UPDATE PARTICIPACAO SET status = 'RECUSADA' WHERE id = 20");
+            assertEquals(404, statusCartao(cliente, 20));
+            jdbc.update("UPDATE PROJETO SET status = 'RASCUNHO' WHERE id = 10");
+            assertEquals(404, statusCartao(cliente, 21));
+        }
+    }
+
+    @Test
+    void catalogoRejeitaEscritasInvalidasSemAlterarRegistroOuRevisao() throws Exception {
+        try (var cliente = HttpClient.newHttpClient()) {
+            for (String metodo : List.of("POST", "PUT")) {
+                String caminho = metodo.equals("POST") ? "/evidencias" : "/evidencias/40";
+                var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho + "?idUsuario=2"))
+                        .header("Content-Type", "application/json")
+                        .timeout(Duration.ofSeconds(15))
+                        .method(metodo, HttpRequest.BodyPublishers.ofString("""
+                                {"idContribuicao":30,"tipo":"LINK","titulo":"Outra","url":"https://example.test"}
+                                """))
+                        .build();
+                var resposta = cliente.send(requisicao, HttpResponse.BodyHandlers.ofString());
+                assertEquals(400, resposta.statusCode());
+                assertTrue(resposta.body().contains("DOCUMENTO"));
+            }
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM EVIDENCIA", Integer.class));
+        assertEquals("Material", evidencias.buscarPorId(40).orElseThrow().titulo());
+        assertEquals("LINK", evidencias.buscarPorId(40).orElseThrow().tipo());
+        assertEquals(1, contribuicoes.buscarPorId(30).orElseThrow().revisao());
+    }
+
+    private int statusCartao(HttpClient cliente, int id) throws Exception {
+        var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + "/participacoes/" + id + "/experience-card"))
+                .timeout(Duration.ofSeconds(15))
+                .build();
+        return cliente.send(requisicao, HttpResponse.BodyHandlers.discarding()).statusCode();
     }
 
     private int confirmar(Integer revisao) throws Exception {

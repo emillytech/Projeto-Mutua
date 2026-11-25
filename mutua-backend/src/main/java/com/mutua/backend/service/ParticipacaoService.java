@@ -110,6 +110,12 @@ public class ParticipacaoService {
     }
     
     @Transactional(readOnly = true)
+    public Optional<ParticipacaoResponse> buscarExperienciaVisitavel(Integer id) {
+        return participacaoRepository.buscarExperienciaVisitavel(id)
+                .map(this::converterParaResponse);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<ParticipacaoResponse> buscarPorId(Integer id) {
     
         return participacaoRepository.findById(id)

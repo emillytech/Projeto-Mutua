@@ -272,3 +272,27 @@ main li:last-child {
   line-height: 1.6;
   margin-bottom: 10px;
 }
+.busca-pessoas {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin-block: 16px;
+}
+
+.lista-pessoas {
+  padding-inline-start: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.lista-pessoas li {
+  border-bottom: 1px solid currentColor;
+  padding-block-end: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lista-pessoas h3,
+.lista-pessoas h4 {
+  margin-block: 0 8px;
+}

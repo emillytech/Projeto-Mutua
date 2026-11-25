@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.Optional;
+import java.util.List;
 
 public interface ProjetoRepository extends JpaRepository<Projeto, Integer> {
 
@@ -14,6 +15,18 @@ public interface ProjetoRepository extends JpaRepository<Projeto, Integer> {
     @Query("select item from Projeto item where item.id = :id")
     Optional<Projeto> buscarParaAlteracao(@Param("id") Integer id);
 
- boolean existsByUsuario_Id(Integer idUsuario);
+    @Query("""
+            select projeto from Projeto projeto
+            where projeto.usuario.id = :criador and projeto.status = 'EM_ANDAMENTO'
+              and not exists (
+                  select participacao.id from Participacao participacao
+                  where participacao.projeto = projeto and participacao.usuario.id = :convidado
+              )
+            order by projeto.titulo, projeto.id
+            """)
+    List<Projeto> buscarElegiveisParaConvite(@Param("criador") Integer criador,
+                                           @Param("convidado") Integer convidado);
+
+    boolean existsByUsuario_Id(Integer idUsuario);
 
 }

@@ -6,7 +6,7 @@ function SeletorUsuario({ usuarioSelecionado, onSelecionar }) {
   const [erro, setErro] = useState('')
 
   useEffect(() => {
-    fetch('/api/usuarios')
+    fetch('/api/pessoas/nomes')
       .then((resposta) => {
         if (!resposta.ok) {
           throw new Error('Erro ao buscar usuários')

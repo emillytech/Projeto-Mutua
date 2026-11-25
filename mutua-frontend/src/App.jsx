@@ -3,6 +3,8 @@ import './App.css'
 import { useState } from 'react'
 import SeletorUsuario from './components/SeletorUsuario'
 import Perfil from './pages/Perfil'
+import Pessoas from './pages/Pessoas'
+import PerfilVisitavel from './pages/PerfilVisitavel'
 import Projetos from './pages/Projetos'
 import DetalheProjeto from './pages/DetalheProjeto'
 import Participacoes from './pages/Participacoes'
@@ -36,7 +38,8 @@ function App() {
 
         <nav>
           <Link to="/">Início</Link>
-          <Link to="/perfil">Perfil</Link>
+          <Link to="/perfil">Meu perfil</Link>
+          <Link to="/pessoas">Pessoas</Link>
           <Link to="/projetos">Projetos</Link>
           <Link to="/participacoes">Participações</Link>
           <Link to="/contribuicoes">Contribuições</Link>
@@ -60,6 +63,9 @@ function App() {
               <Perfil usuarioSelecionado={usuarioSelecionado} onSalvar={atualizarUsuario} />
             }
           />
+
+          <Route path="/pessoas" element={<Pessoas />} />
+          <Route path="/pessoas/:id" element={<PerfilVisitavel usuarioSelecionado={usuarioSelecionado} />} />
 
           <Route
             path="/projetos"

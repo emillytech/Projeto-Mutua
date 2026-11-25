@@ -12,6 +12,10 @@ import java.util.List;
 
 public interface ParticipacaoRepository extends JpaRepository<Participacao, Integer> {
 
+    String EXPERIENCIA_VISIVEL = """
+            participacao.status = 'ACEITA' and projeto.status in ('EM_ANDAMENTO', 'CONCLUIDO')
+            """;
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select item from Participacao item where item.id = :id")
     Optional<Participacao> buscarParaAlteracao(@Param("id") Integer id);
@@ -28,6 +32,20 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Inte
     Optional<Integer> buscarIdProjeto(@Param("id") Integer id);
 
     List<Participacao> findByProjeto_Id(Integer idProjeto);
+
+    @Query("""
+            select participacao from Participacao participacao join fetch participacao.projeto projeto
+            where participacao.usuario.id = :usuario and
+            """ + EXPERIENCIA_VISIVEL + """
+            order by projeto.titulo, projeto.id
+            """)
+    List<Participacao> buscarExperienciasVisitaveis(@Param("usuario") Integer usuario);
+
+    @Query("""
+            select participacao from Participacao participacao join fetch participacao.projeto projeto
+            where participacao.id = :id and
+            """ + EXPERIENCIA_VISIVEL)
+    Optional<Participacao> buscarExperienciaVisitavel(@Param("id") Integer id);
 
     boolean existsByUsuario_Id(Integer idUsuario);
 

@@ -23,6 +23,21 @@ public interface ContribuicaoRepository
 
     List<Contribuicao> findByExcluidaEmIsNull();
 
+    @Query("""
+            select participacao.usuario.id as usuarioId, item.tecnologias as valor
+            from Contribuicao item join item.participacao participacao join participacao.projeto projeto
+            where item.situacao = 'SUBMETIDA' and item.excluidaEm is null
+              and item.tecnologias is not null
+              and (:usuario is null or participacao.usuario.id = :usuario)
+              and
+            """ + ParticipacaoRepository.EXPERIENCIA_VISIVEL)
+    List<TecnologiaVisitavel> buscarTecnologiasVisitaveis(@Param("usuario") Integer usuario);
+
+    interface TecnologiaVisitavel {
+        Integer getUsuarioId();
+        String getValor();
+    }
+
     Optional<Contribuicao> findByIdAndExcluidaEmIsNull(Integer id);
 
     boolean existsByParticipacao_Id(Integer idParticipacao);

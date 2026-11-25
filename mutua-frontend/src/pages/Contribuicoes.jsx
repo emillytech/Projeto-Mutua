@@ -7,7 +7,7 @@ export default function Contribuicoes({ usuarioSelecionado }) {
     const [params] = useSearchParams()
     const filtro = Number(params.get('projeto'))
     const { dados, erro, recarregar } = useDados([
-        'contribuicoes', 'participacoes', 'projetos', 'evidencias', 'validacoes', 'usuarios'
+        'contribuicoes', 'participacoes', 'projetos', 'evidencias', 'validacoes', 'pessoas/nomes'
     ])
     const acao = useAcao(recarregar)
     const [contribuicoes = [], participacoes = [], projetos = [], evidencias = [], validacoes = [], usuarios = []] = dados ?? []

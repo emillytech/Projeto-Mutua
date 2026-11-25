@@ -45,6 +45,11 @@ public class ParticipacaoController {
         );
     }
 
+    @GetMapping("/{id}/experience-card")
+    public ResponseEntity<ParticipacaoResponse> buscarExperienciaVisitavel(@PathVariable Integer id) {
+        return ResponseEntity.of(participacaoService.buscarExperienciaVisitavel(id));
+    }
+
     @PatchMapping("/{id}/resposta")
     public ResponseEntity<ParticipacaoResponse> responderConvite(
            @PathVariable Integer id,

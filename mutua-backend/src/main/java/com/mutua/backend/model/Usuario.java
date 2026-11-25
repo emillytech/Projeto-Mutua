@@ -45,6 +45,18 @@ public class Usuario {
     @Size(max = 2, message = "O estado deve ter no máximo 2 caracteres")
     private String estado;
 
+    @Column(name = "habilidades", length = 300)
+    @Size(max = 300, message = "As habilidades devem ter no máximo 300 caracteres")
+    private String habilidades;
+
+    public String getHabilidades() {
+        return habilidades;
+    }
+
+    public void setHabilidades(String habilidades) {
+        this.habilidades = habilidades;
+    }
+
     // Construtor vazio
     public Usuario() {
     }

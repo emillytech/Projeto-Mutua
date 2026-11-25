@@ -1,131 +1,28 @@
-
-import { useEffect, useState } from 'react'
-
 import { Link } from 'react-router'
+import { useDados } from '../api'
 
+function ListaExperiencias({ usuarioSelecionado }) {
+    const { dados, erro } = useDados(['pessoas/' + usuarioSelecionado])
+    if (erro) return <p role="alert">Não foi possível carregar suas experiências.</p>
+    if (!dados) return <p role="status">Carregando experiências...</p>
 
-function Experiencias({ usuarioSelecionado }) {
+    const { experiencias } = dados[0]
+    if (!experiencias.length) return <p>Nenhuma experiência disponível para este usuário.</p>
 
-    const [participacoes, setParticipacoes] = useState([])
-    const [carregando, setCarregando] = useState(false)
-    const [erro, setErro] = useState('')
-    const [projetos, setProjetos] = useState([])
-
-    useEffect(() => {
-        setParticipacoes([])
-        setErro('')
-
-        if (!usuarioSelecionado) {
-            setCarregando(false)
-            return
-        }
-
-        const controller = new AbortController()
-
-        setCarregando(true)
-
-        fetch('/api/participacoes', {
-            signal: controller.signal
-        })
-            .then((resposta) => {
-                if (!resposta.ok) {
-                    throw new Error('Erro ao carregar participações.')
-                }
-
-                return resposta.json()
-            })
-            .then(async (dados) => {
-
-                if (controller.signal.aborted) return
-
-                const minhasParticipacoes = dados.filter(
-                    (participacao) =>
-                        participacao.idUsuario === Number(usuarioSelecionado) &&
-                        participacao.status === 'ACEITA'
-                )
-
-                setParticipacoes(minhasParticipacoes)
-
-                const respostaProjetos = await fetch(
-                    '/api/projetos',
-                    { signal: controller.signal }
-                )
-
-                if (!respostaProjetos.ok) {
-                    throw new Error('Não foi possível carregar os projetos.')
-                }
-
-                const dadosProjetos = await respostaProjetos.json()
-
-                if (!controller.signal.aborted) {
-                    setProjetos(dadosProjetos)
-                }
-            })
-            .catch((erro) => {
-                if (erro.name !== 'AbortError') {
-                    setErro('Não foi possível carregar suas experiências.')
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setCarregando(false)
-                }
-            })
-
-        return () => controller.abort()
-    }, [usuarioSelecionado])
-
-    return (
-        <section>
-            <h2>Minhas experiências</h2>
-
-            {!usuarioSelecionado ? (
-                <p>
-                    Selecione um usuário de demonstração
-                    para visualizar suas experiências.
-                </p>
-            ) : (
-
-                <div>
-                    {carregando && (
-                        <p>Carregando experiências...</p>
-                    )}
-
-                    {erro && (
-                        <p role="alert">{erro}</p>
-                    )}
-
-                    {!carregando && !erro && participacoes.length === 0 && (
-                        <p>Nenhuma experiência disponível para este usuário.</p>
-                    )}
-
-                    {!carregando && !erro && participacoes.length > 0 && (
-                        <ul>
-                            {participacoes.map((participacao) => (
-                                <li key={participacao.id}>
-
-                                    <h3>
-                                        {projetos.find(
-                                            (projeto) => projeto.id === participacao.idProjeto
-                                        )?.titulo || `Projeto ${participacao.idProjeto}`}
-                                    </h3>
-
-                                    <p>
-                                        <strong>Papel:</strong>{' '}
-                                        {participacao.papel}
-                                    </p>
-
-                                    <Link to={`/experiencias/${participacao.id}`}>
-                                        Visualizar Experience Card
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-            )}
-        </section>
-    )
+    return <ul>
+        {experiencias.map((experiencia) => <li key={experiencia.idParticipacao}>
+            <h3>{experiencia.titulo}</h3>
+            <p><strong>Papel:</strong> {experiencia.papel}</p>
+            <Link to={`/experiencias/${experiencia.idParticipacao}`}>Visualizar Experience Card</Link>
+        </li>)}
+    </ul>
 }
 
-export default Experiencias
+export default function Experiencias({ usuarioSelecionado }) {
+    return <section>
+        <h2>Minhas experiências</h2>
+        {usuarioSelecionado
+            ? <ListaExperiencias usuarioSelecionado={usuarioSelecionado} />
+            : <p>Selecione um usuário de demonstração para visualizar suas experiências.</p>}
+    </section>
+}
