@@ -9,6 +9,7 @@ import DetalheProjeto from './pages/DetalheProjeto'
 import Participacoes from './pages/Participacoes'
 import Contribuicoes from './pages/Contribuicoes'
 import ExperienceCard from './pages/ExperienceCard'
+import Experiencias from './pages/Experiencias'
 
 
 function PaginaTemporaria({ titulo }) {
@@ -97,7 +98,7 @@ function App() {
 
           <Route
             path="/experiencias"
-            element={<PaginaTemporaria titulo="Experience Card" />}
+            element={<Experiencias usuarioSelecionado={usuarioSelecionado} />}
           />
 
           <Route

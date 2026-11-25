@@ -1,5 +1,6 @@
 
-import { useParams } from 'react-router'
+
+import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 
 function ExperienceCard() {
@@ -19,6 +20,11 @@ function ExperienceCard() {
         setCarregando(true)
         setErro('')
         setParticipacao(null)
+        setProjeto(null)
+        setContribuicoes([])
+        setEvidencias([])
+        setValidacoes([])
+        setUsuarios([])
 
         fetch(`/api/participacoes/${id}`, {
             signal: controller.signal
@@ -151,6 +157,10 @@ function ExperienceCard() {
     return (
         <section className="experience-card">
             <h2>Experience Card</h2>
+
+            <Link to="/experiencias">
+                ← Voltar para minhas experiências
+            </Link>
 
             {carregando && (
                 <p>Carregando participação...</p>
