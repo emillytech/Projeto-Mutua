@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, useDados, useAcao } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 import Contribuicao from '../components/Contribuicao'
+import TarefasProjeto from '../components/TarefasProjeto'
 import FormularioProjeto from '../components/FormularioProjeto'
 import { salvarProjeto, statusProjeto } from '../projetos'
 import { estadosParticipacao } from '../participacoes'
@@ -102,6 +103,10 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
                 </article>)}
             </div>
         </div>
+        {(criador || minha?.status === 'ACEITA') && <TarefasProjeto key={projeto.id}
+            projeto={projeto} usuario={usuarioSelecionado} criador={criador} minha={minha}
+            equipe={equipe} nome={nome} entregas={entregas} />}
+
         <h3>Contribuições do projeto</h3>
         {ativo && minha?.status === 'ACEITA' && <Link to={'/contribuicoes?projeto=' + projeto.id}>
             Registrar contribuição neste projeto

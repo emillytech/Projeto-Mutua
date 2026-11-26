@@ -296,3 +296,26 @@ main li:last-child {
 .lista-pessoas h4 {
   margin-block: 0 8px;
 }
+
+.quadro-tarefas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+}
+
+.quadro-tarefas > section {
+    min-width: 0;
+}
+
+.quadro-tarefas article {
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-block: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.quadro-tarefas h5 {
+    font-size: 1rem;
+    margin-block: 0 0.5rem;
+}
