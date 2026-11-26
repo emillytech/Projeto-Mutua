@@ -42,6 +42,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
     return <section>
         <Link to="/projetos">Voltar para projetos</Link>
         <h2>{projeto.titulo}</h2>
+        {criador && <p><Link to={`/projetos/${projeto.id}/vagas`}>Gerenciar vagas</Link></p>}
         <Feedback acao={acao} />
         <p><strong>Descrição:</strong> {projeto.descricao}</p>
         <p><strong>Objetivo:</strong> {projeto.objetivo}</p>

@@ -12,6 +12,7 @@ import Contribuicoes from './pages/Contribuicoes'
 import ExperienceCard from './pages/ExperienceCard'
 import Experiencias from './pages/Experiencias'
 import Inicio from './pages/Inicio'
+import { Explorar, DetalheOportunidade, MinhasCandidaturas, GerenciarVagas } from './pages/Oportunidades'
 
 
 function App() {
@@ -41,6 +42,8 @@ function App() {
           <Link to="/perfil">Meu perfil</Link>
           <Link to="/pessoas">Pessoas</Link>
           <Link to="/projetos">Projetos</Link>
+          <Link to="/explorar">Explorar</Link>
+          <Link to="/candidaturas">Minhas candidaturas</Link>
           <Link to="/participacoes">Participações</Link>
           <Link to="/contribuicoes">Contribuições</Link>
           <Link to="/experiencias">Experience Card</Link>
@@ -64,6 +67,10 @@ function App() {
             }
           />
 
+          <Route path="/explorar" element={<Explorar />} />
+          <Route path="/explorar/:id" element={<DetalheOportunidade usuario={usuarioSelecionado} />} />
+          <Route path="/candidaturas" element={<MinhasCandidaturas usuario={usuarioSelecionado} />} />
+          <Route path="/projetos/:id/vagas" element={<GerenciarVagas usuario={usuarioSelecionado} />} />
           <Route path="/pessoas" element={<Pessoas />} />
           <Route path="/pessoas/:id" element={<PerfilVisitavel usuarioSelecionado={usuarioSelecionado} />} />
 
