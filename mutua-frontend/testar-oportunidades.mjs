@@ -28,7 +28,7 @@ try {
     page.setDefaultTimeout(12000)
     const link = (name) => page.getByRole('link', { name, exact: true })
     const botao = (name) => page.getByRole('button', { name, exact: true })
-    const texto = (s) => page.getByText(s, { exact: true })
+    const texto = (s) => page.getByRole('main').getByText(s, { exact: true })
     const selecionar = (id) => page.locator('#usuario-demo').selectOption(String(id))
     async function passo(nome, fn) {
         await fn()
@@ -93,7 +93,8 @@ try {
     await passo('Depois de recarregar, candidato vê a decisão persistida e consta na equipe', async () => {
         await page.reload()
         await selecionar(candidato.id)
-        await link('Minhas candidaturas').click()
+        await link('Início').click()
+        await link('Ver minhas candidaturas').click()
         await texto('Aceita').waitFor()
         await page.goto('http://127.0.0.1:15189/projetos/' + projeto.id)
         const pessoa = link(candidato.nome)

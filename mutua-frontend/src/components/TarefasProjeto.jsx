@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { api, useAcao, useDados } from '../api'
+import MinhaJornada from './MinhaJornada'
+import { projetoVisitavel, estadosTarefa as estados, tarefasDe } from '../colaboracao'
 import { Feedback, Formulario } from './Acoes'
 
-const estados = { A_FAZER: 'A fazer', EM_ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' }
 const opcoesEstado = Object.entries(estados)
 const campoEstado = { nome: 'estado', rotulo: 'Estado', opcoes: opcoesEstado, required: true }
 
@@ -22,10 +23,10 @@ function FormularioTarefa({ equipe, tarefa, acao, onSalvar }) {
         })} />
 }
 
-export default function TarefasProjeto({ projeto, usuario, criador, minha, equipe, nome, entregas }) {
+export default function TarefasProjeto({ projeto, usuario, criador, minha, equipe, nome, entregas, validacoes }) {
     const caminho = 'projetos/' + projeto.id + '/tarefas'
     const identidade = '?idSolicitante=' + usuario
-    const consulta = useDados([caminho + identidade])
+    const consulta = useDados([tarefasDe(projeto.id, usuario)])
     const acao = useAcao(consulta.recarregar)
     const tarefas = consulta.dados?.[0]
     const ativo = projeto.status === 'EM_ANDAMENTO'
@@ -49,7 +50,11 @@ export default function TarefasProjeto({ projeto, usuario, criador, minha, equip
         }
     }
 
-    return <section id="tarefas" aria-labelledby="titulo-tarefas">
+    return <>
+        {minha?.status === 'ACEITA' && projetoVisitavel(projeto) && <MinhaJornada
+            projeto={projeto} usuario={usuario} participacao={minha} tarefas={tarefas}
+            entregas={entregas} validacoes={validacoes} />}
+        <section id="tarefas" aria-labelledby="titulo-tarefas">
         <h3 id="titulo-tarefas">Tarefas do projeto</h3>
         <Feedback acao={acao} />
         {!ativo && <p>As tarefas podem ser alteradas enquanto o projeto estiver em andamento.</p>}
@@ -111,5 +116,6 @@ export default function TarefasProjeto({ projeto, usuario, criador, minha, equip
                         </section>
                     })}
                 </div>}
-    </section>
+        </section>
+    </>
 }

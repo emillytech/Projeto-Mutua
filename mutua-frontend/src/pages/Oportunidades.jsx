@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, useAcao, useDados } from '../api'
+import { estadosCandidatura as situacoes, candidaturasDe as caminhoMinhas } from '../colaboracao'
 import { Feedback, Formulario } from '../components/Acoes'
 
 const modalidades = { REMOTA: 'Remota', PRESENCIAL: 'Presencial', HIBRIDA: 'Híbrida' }
-const situacoes = { PENDENTE: 'Pendente', ACEITA: 'Aceita', RECUSADA: 'Recusada', CANCELADA: 'Cancelada' }
 const campo = (nome, rotulo, maxLength, longo = false) => ({ nome, rotulo, required: true, maxLength, longo })
 const camposVaga = [
     campo('funcao', 'Função', 100), campo('descricao', 'Descrição da vaga', 1000, true),
@@ -18,7 +18,6 @@ const camposVaga = [
 const camposMotivacao = [campo('motivacao', 'Motivação', 500, true)]
 const normalizar = (valor) => valor.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
 const identidade = (usuario) => '?idSolicitante=' + usuario
-const caminhoMinhas = (usuario) => 'oportunidades/minhas-candidaturas' + identidade(usuario)
 const caminhoVaga = (id) => 'oportunidades/' + id
 
 function EstadoDados({ erro, recarregar, children }) {
@@ -150,6 +149,8 @@ function ListaCandidaturas({ usuario, vaga, podeAceitar, atualizarVagas }) {
                     <h3>{vaga ? item.candidato : item.projeto + ' · ' + item.funcao}</h3>
                     <p>Situação <strong>{situacoes[item.situacao]}</strong></p>
                     <p>{item.motivacao}</p>
+                    {!vaga && item.situacao === 'ACEITA' &&
+                        <Link to={'/projetos/' + item.idProjeto}>Abrir projeto</Link>}
                     {item.situacao === 'PENDENTE' && (vaga ? <>
                         <button disabled={acao.ocupado || !podeAceitar} onClick={() => alterar(
                             item, 'decisao', { aceitar: true }, 'Candidatura aceita.')}>Aceitar candidatura</button>{' '}

@@ -1,4 +1,6 @@
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useEffect } from 'react'
+import { projetoVisitavel } from '../colaboracao'
 import { api, useDados, useAcao } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 import Contribuicao from '../components/Contribuicao'
@@ -15,11 +17,15 @@ const camposPapel = [
 export default function DetalheProjeto({ usuarioSelecionado }) {
     const { id } = useParams()
     const navegar = useNavigate()
+    const { hash } = useLocation()
     const [parametros] = useSearchParams()
     const { dados, erro, recarregar } = useDados([
         'projetos/' + id, 'participacoes', 'pessoas/nomes', 'contribuicoes', 'evidencias', 'validacoes'
     ])
     const acao = useAcao(recarregar)
+    useEffect(() => {
+        if (dados && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    }, [dados, hash])
     if (erro) return <section><p role="alert">{erro}</p><Link to="/projetos">Voltar para projetos</Link></section>
     if (!dados) return <section>
         <Feedback acao={acao} />
@@ -86,7 +92,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
                     <p>{item.descricaoPapel}</p>
                     {item.id === minha?.id && item.status === 'PENDENTE' &&
                         <Link to="/participacoes">Responder ao convite</Link>}
-                    {item.id === minha?.id && item.status === 'ACEITA' &&
+                    {item.id === minha?.id && item.status === 'ACEITA' && projetoVisitavel(projeto) &&
                         <Link to={'/experiencias/' + item.id}>Ver Experience Card</Link>}
                     {criador && item.idUsuario !== projeto.idUsuario && item.status !== 'REMOVIDA' && <>
                         <details>
@@ -105,7 +111,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
         </div>
         {(criador || minha?.status === 'ACEITA') && <TarefasProjeto key={projeto.id}
             projeto={projeto} usuario={usuarioSelecionado} criador={criador} minha={minha}
-            equipe={equipe} nome={nome} entregas={entregas} />}
+            equipe={equipe} nome={nome} entregas={entregas} validacoes={validacoes} />}
 
         <h3>Contribuições do projeto</h3>
         {ativo && minha?.status === 'ACEITA' && <Link to={'/contribuicoes?projeto=' + projeto.id}>

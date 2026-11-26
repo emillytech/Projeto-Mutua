@@ -30,6 +30,6 @@ public final class Oportunidades {
             String condicoes, boolean remunerada, boolean aberta, int disponiveis,
             String statusProjeto) {}
 
-    public record Candidatura(int id, int idVaga, int idUsuario, String candidato,
+    public record Candidatura(int id, int idVaga, int idProjeto, int idUsuario, String candidato,
             String projeto, String funcao, String motivacao, Situacao situacao) {}
 }

@@ -20,7 +20,7 @@ public class OportunidadeRepository {
             JOIN USUARIO u ON u.id = p.idUSUARIO
             """;
     private static final String CANDIDATURAS = """
-            SELECT c.*, u.nome AS candidato, v.funcao, p.titulo AS projeto
+            SELECT c.*, v.idPROJETO, u.nome AS candidato, v.funcao, p.titulo AS projeto
             FROM CANDIDATURA c JOIN USUARIO u ON u.id = c.idUSUARIO
             JOIN VAGA_PROJETO v ON v.id = c.idVAGA JOIN PROJETO p ON p.id = v.idPROJETO
             """;
@@ -108,7 +108,7 @@ public class OportunidadeRepository {
     }
 
     private Candidatura mapearCandidatura(ResultSet rs, int linha) throws SQLException {
-        return new Candidatura(rs.getInt("id"), rs.getInt("idVAGA"), rs.getInt("idUSUARIO"),
+        return new Candidatura(rs.getInt("id"), rs.getInt("idVAGA"), rs.getInt("idPROJETO"), rs.getInt("idUSUARIO"),
                 rs.getString("candidato"), rs.getString("projeto"), rs.getString("funcao"),
                 rs.getString("motivacao"), Situacao.valueOf(rs.getString("situacao")));
     }

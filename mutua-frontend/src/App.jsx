@@ -1,6 +1,6 @@
 import { Link, Routes, Route } from 'react-router'
 import './App.css'
-import { useState } from 'react'
+import { useIdentidadeDemo } from './identidadeDemo'
 import SeletorUsuario from './components/SeletorUsuario'
 import Perfil from './pages/Perfil'
 import Pessoas from './pages/Pessoas'
@@ -16,13 +16,8 @@ import { Explorar, DetalheOportunidade, MinhasCandidaturas, GerenciarVagas } fro
 
 
 function App() {
-  const [usuarioSelecionado, setUsuarioSelecionado] = useState(null)
-  const [versaoUsuarios, setVersaoUsuarios] = useState(0)
-
-  function atualizarUsuario(usuario) {
-    setUsuarioSelecionado(usuario.id)
-    setVersaoUsuarios((versao) => versao + 1)
-  }
+  const identidade = useIdentidadeDemo()
+  const { usuarioSelecionado, atualizarUsuario } = identidade
 
   return (
     <div className="mutua-app">
@@ -31,27 +26,20 @@ function App() {
         <h1>Mútua</h1>
         <p>Conecte talentos. Crie oportunidades.</p>
 
-        <SeletorUsuario
-          key={versaoUsuarios}
-          usuarioSelecionado={usuarioSelecionado}
-          onSelecionar={setUsuarioSelecionado}
-        />
+        <SeletorUsuario {...identidade} />
 
-        <nav>
+        <nav aria-label="Menu principal">
           <Link to="/">Início</Link>
-          <Link to="/perfil">Meu perfil</Link>
-          <Link to="/pessoas">Pessoas</Link>
-          <Link to="/projetos">Projetos</Link>
           <Link to="/explorar">Explorar</Link>
-          <Link to="/candidaturas">Minhas candidaturas</Link>
-          <Link to="/participacoes">Participações</Link>
-          <Link to="/contribuicoes">Contribuições</Link>
-          <Link to="/experiencias">Experience Card</Link>
+          <Link to="/pessoas">Pessoas</Link>
+          <Link to="/projetos">Meus projetos</Link>
+          <Link to="/experiencias">Minhas experiências</Link>
+          <Link to="/perfil">Meu perfil</Link>
         </nav>
       </header>
 
       <main>
-        <Routes key={usuarioSelecionado ?? 'visitante'}>
+        {!identidade.restaurando && <Routes key={usuarioSelecionado ?? 'visitante'}>
 
           <Route
             path="/"
@@ -110,7 +98,7 @@ function App() {
             element={<ExperienceCard />}
           />
 
-        </Routes>
+        </Routes>}
       </main>
 
     </div>
