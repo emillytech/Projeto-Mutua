@@ -1,5 +1,7 @@
+import { CenaMutua } from '../components/ArteMutua'
 import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
+import Etiqueta from '../components/Etiqueta'
 import { validacoesAtuais } from '../validacoes'
 
 function Cartao({ id }) {
@@ -154,170 +156,79 @@ function Cartao({ id }) {
         }
     }, [id])
 
-    return (
-        <section className="experience-card">
-            <h2>Experience Card</h2>
+    const entregas = contribuicoes.filter((item) => item.situacao === 'SUBMETIDA')
+    const nome = (id) => usuarios.find((usuario) => usuario.id === id)?.nome
+    const formatarData = (data) => data?.split('-').reverse().join('/')
 
-            <Link to="/experiencias">
-                ← Voltar para minhas experiências
-            </Link>
+    return <section className="experience-card">
+        <Link to="/experiencias">← Voltar para minhas experiências</Link>
+        <h2>Experience Card</h2>
+        {carregando && <p role="status">Carregando participação...</p>}
+        {erro && <p role="alert">{erro}</p>}
+        {!carregando && !erro && !participacao &&
+            <p className="aviso">Experience Card indisponível para esta participação.</p>}
 
-            {carregando && (
-                <p>Carregando participação...</p>
-            )}
-
-            {erro && (
-                <p role="alert">{erro}</p>
-            )}
-
-            {!carregando && !erro && participacao && (
-                <div>
-                    <p><strong>ID:</strong> {participacao.id}</p>
-
-                    <p>
-                        <strong>Projeto:</strong>{' '}
-                        {projeto ? <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link> : 'Projeto não carregado'}
-                    </p>
-
-                    {projeto && (
-                        <>
-                            <p>
-                                <strong>Descrição:</strong>{' '}
-                                {projeto.descricao || 'Não informada'}
-                            </p>
-
-                            <p>
-                                <strong>Objetivo:</strong>{' '}
-                                {projeto.objetivo || 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Contexto:</strong>{' '}
-                                {projeto.contexto || 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Início do projeto:</strong>{' '}
-                                {projeto.dataInicio
-                                    ? projeto.dataInicio.split('-').reverse().join('/')
-                                    : 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Término do projeto:</strong>{' '}
-                                {projeto.dataFim
-                                    ? projeto.dataFim.split('-').reverse().join('/')
-                                    : 'Em andamento ou não informado'}
-                            </p>
-
-                        </>
-                    )}
-
-                    <p>
-                        <strong>Participante:</strong>{' '}
-                        <Link to={'/pessoas/' + participacao.idUsuario}>
-                            {usuarios.find((usuario) => usuario.id === participacao.idUsuario)?.nome || 'Ver perfil'}
-                        </Link>
-                    </p>
-
-                    <p><strong>Papel:</strong> {participacao.papel}</p>
-
-                    <p>
-                        <strong>Responsabilidades:</strong>{' '}
-                        {participacao.descricaoPapel || 'Não informadas'}
-                    </p>
-
-                    <p><strong>Status:</strong> {participacao.status}</p>
-
-                    <h3>Contribuições registradas</h3>
-
-                    {!contribuicoes.some(
-                        (contribuicao) => contribuicao.situacao === 'SUBMETIDA'
-                    ) && (
-                            <p>Nenhuma contribuição submetida nesta participação.</p>
-                        )}
-
-                    {contribuicoes
-                        .filter((contribuicao) => contribuicao.situacao === 'SUBMETIDA')
-                        .map((contribuicao) => {
-                            const atuais = validacoesAtuais(contribuicao, validacoes)
-                            return <article key={contribuicao.id}>
-                                <h4>{contribuicao.titulo}</h4>
-
-                                <p>
-                                    <strong>Revisão atual:</strong>{' '}
-                                    {contribuicao.revisao}
-                                </p>
-
-                                <p>
-                                    <strong>Descrição:</strong>{' '}
-                                    {contribuicao.descricao}
-                                </p>
-
-                                <p>
-                                    <strong>Tecnologias usadas na contribuição:</strong>{' '}
-                                    {contribuicao.tecnologias || 'Não informadas'}
-                                </p>
-
-                                <h5>Evidências</h5>
-
-                                {!evidencias.some(
-                                    (evidencia) =>
-                                        evidencia.idContribuicao === contribuicao.id
-                                ) && (
-                                        <p>Nenhuma evidência registrada para esta contribuição.</p>
-                                    )}
-
-                                {evidencias
-                                    .filter(
-                                        (evidencia) =>
-                                            evidencia.idContribuicao === contribuicao.id
-                                    )
-                                    .map((evidencia) => (
-                                        <p key={evidencia.id}>
-                                            <a
-                                                href={evidencia.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {evidencia.titulo}
-                                            </a>
-                                            {' '}({evidencia.tipo})
-                                        </p>
-                                    ))}
-
-                                <p><strong>Estado:</strong> {atuais.length ? 'Validada' : 'Pendente de validação'}</p>
-                                <p><strong>Confirmações ativas:</strong> {atuais.length}</p>
-
-                                {atuais.map((validacao) => (
-                                        <p key={validacao.id}>
-                                            <strong>Confirmado por:</strong>{' '}
-                                            {usuarios.find(
-                                                (usuario) => usuario.id === validacao.idUsuario
-                                            )?.nome || 'Usuário não encontrado'}
-
-                                            <br />
-
-                                            <strong>Data da confirmação:</strong>{' '}
-                                            {validacao.dataValidacao
-                                                ? new Date(validacao.dataValidacao).toLocaleDateString('pt-BR')
-                                                : 'Não informada'}
-                                        </p>
-
-                                    ))}
-
-                                </article>
-                        })}
-
+        {!carregando && !erro && participacao && <div className="card-conteudo">
+            <header className="card-cabecalho" data-cena="experiencia">
+                <div className="cabecalho-texto">
+                <h3><Link to={'/pessoas/' + participacao.idUsuario}>{nome(participacao.idUsuario) || 'Ver perfil'}</Link></h3>
+                {participacao.papel && <p><Etiqueta>{participacao.papel}</Etiqueta></p>}
+                <h4>{projeto ? <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link> : 'Projeto indisponível'}</h4>
+                {projeto?.descricao && <p>{projeto.descricao}</p>}
                 </div>
-            )}
+                <CenaMutua nome="experiencia" />
+            </header>
 
-            {!carregando && !erro && !participacao && (
-                <p>Experience Card indisponível para esta participação.</p>
-            )}
-        </section>
-    )
+            <div className="card-corpo">
+            <aside className="painel card-metadados" aria-label="Contexto profissional">
+                <h3>Sobre a experiência</h3>
+                {projeto?.contexto && <p><strong>Contexto</strong><br />{projeto.contexto}</p>}
+                {projeto?.objetivo && <p><strong>Objetivo</strong><br />{projeto.objetivo}</p>}
+                {(projeto?.dataInicio || projeto?.dataFim) && <p><strong>Período</strong><br />
+                    {formatarData(projeto.dataInicio) || 'Início não informado'} ·{' '}
+                    {formatarData(projeto.dataFim) || 'Término não informado'}</p>}
+                {participacao.descricaoPapel && <p><strong>Responsabilidades</strong><br />{participacao.descricaoPapel}</p>}
+                <p><strong>Participação</strong> <Etiqueta estado={participacao.status}>Aceita</Etiqueta><br />
+                    <small>Registro {participacao.id}</small></p>
+            </aside>
 
+            <section className="entregas-card">
+                <h3>Contribuições registradas</h3>
+                {entregas.length === 0 && <p className="aviso">Nenhuma contribuição submetida nesta participação.</p>}
+                {entregas.map((entrega) => {
+                    const atuais = validacoesAtuais(entrega, validacoes)
+                    const provas = evidencias.filter((prova) => prova.idContribuicao === entrega.id)
+                    return <article key={entrega.id} className="entrega-card">
+                        <h4>{entrega.titulo}</h4>
+                        <div className="etiquetas">
+                            <Etiqueta tom={atuais.length ? 'positivo' : 'pendente'}>
+                                {atuais.length ? 'Confirmada pela equipe' : 'Submetida · sem confirmação ativa'}
+                            </Etiqueta>
+                            <Etiqueta tom="neutro">Revisão {entrega.revisao}</Etiqueta>
+                        </div>
+                        <p>{entrega.descricao}</p>
+                        {entrega.tecnologias && <p className="etiquetas"><strong>Tecnologias usadas</strong> <Etiqueta>{entrega.tecnologias}</Etiqueta></p>}
+                        <div className="entrega-documentacao">
+                        <section><h5>Evidências</h5>
+                        {provas.length ? <ul>{provas.map((prova) => <li key={prova.id}>
+                            <a href={prova.url} target="_blank" rel="noopener noreferrer">{prova.titulo}</a>
+                            {' '}({prova.tipo})
+                        </li>)}</ul> : <p>Nenhuma evidência registrada para esta contribuição.</p>}
+                        </section><section><p className="confirmacoes-card"><strong>Confirmações ativas:</strong> {atuais.length}</p>
+                        {validacoes.some((validacao) => validacao.idContribuicao === entrega.id &&
+                            validacao.revisaoContribuicao === entrega.revisao && validacao.revogadaEm != null) &&
+                            <p>Há confirmação revogada nesta revisão.</p>}
+                        {atuais.length > 0 && <ul>{atuais.map((validacao) => <li key={validacao.id}>
+                            <strong>Confirmado por</strong> {nome(validacao.idUsuario) || 'Usuário não encontrado'}
+                            {validacao.dataValidacao && <> · {new Date(validacao.dataValidacao).toLocaleDateString('pt-BR')}</>}
+                        </li>)}</ul>}
+                        </section></div>
+                    </article>
+                })}
+            </section>
+            </div>
+        </div>}
+    </section>
 }
 
 export default function ExperienceCard() {

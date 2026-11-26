@@ -1,19 +1,17 @@
+import { CenaMutua } from '../components/ArteMutua'
 import { Link } from 'react-router'
+import EntradaMutua from '../components/EntradaMutua'
 import { useDados } from '../api'
 import { aguardaConfirmacao, candidaturasDe, documentadas, estadosCandidatura,
     estadosTarefa, projetoVisitavel, tarefasDe } from '../colaboracao'
 
 export default function Inicio({ usuarioSelecionado }) {
-    return usuarioSelecionado === null ? <section>
-        <h2>Colabore em projetos e documente seu trabalho</h2>
-        <p>Encontre oportunidades, participe de uma equipe e reúna contribuições, evidências e confirmações.</p>
-        <Link to="/explorar">Explorar oportunidades</Link>
-    </section> : <Painel usuario={usuarioSelecionado} />
+    return usuarioSelecionado === null ? <EntradaMutua /> : <Painel usuario={usuarioSelecionado} />
 }
 
 function Painel({ usuario }) {
     const consulta = useDados([
-        'projetos', 'participacoes', 'contribuicoes', 'validacoes',
+        'projetos', 'participacoes', 'contribuicoes', 'validacoes', 'evidencias',
         'pessoas/' + usuario, candidaturasDe(usuario)
     ])
     if (consulta.erro) return <section>
@@ -22,7 +20,7 @@ function Painel({ usuario }) {
     </section>
     if (!consulta.dados) return <p role="status">Carregando seu painel...</p>
 
-    const [projetos, participacoes, contribuicoes, validacoes, perfil, candidaturas] = consulta.dados
+    const [projetos, participacoes, contribuicoes, validacoes, evidencias, perfil, candidaturas] = consulta.dados
     const minhas = participacoes.filter((item) => item.idUsuario === usuario)
     const aceitas = minhas.filter((item) => item.status === 'ACEITA')
     const projetosAceitos = new Set(aceitas.map((item) => item.idProjeto))
@@ -37,41 +35,80 @@ function Painel({ usuario }) {
     const experiencias = new Set(submetidas.map((item) => item.idParticipacao))
     const projetosTarefas = projetos.filter((item) => projetosAceitos.has(item.id) && projetoVisitavel(item))
 
-    return <section>
-        <h2>Olá, {perfil.pessoa.nome}</h2>
-        <section>
+    const idsAtivos = new Set(ativos.map((item) => item.id))
+    const participacoesAtivas = new Set(aceitas.filter((item) => idsAtivos.has(item.idProjeto)).map((item) => item.id))
+    const comEvidencia = new Set(evidencias.map((item) => item.idContribuicao))
+    const semEvidencia = contribuicoes.filter((item) => item.situacao === 'RASCUNHO' &&
+        participacoesAtivas.has(item.idParticipacao) && !comEvidencia.has(item.id)).length
+    const acoes = [
+        { destino: '/contribuicoes', titulo: 'Rascunhos sem evidência', quantidade: semEvidencia, somentePendencias: true },
+        { destino: '/participacoes', titulo: 'Convites pendentes', quantidade: convites.length },
+        { destino: '/candidaturas', titulo: 'Candidaturas pendentes', quantidade: pendentes.length },
+        { destino: '/contribuicoes', titulo: 'Contribuições aguardando confirmação', quantidade: aguardando.length },
+        { destino: '/experiencias', titulo: 'Experiências documentadas', quantidade: experiencias.size, consulta: true }
+    ]
+    const principal = convites.length ? ['/participacoes', 'Responder convites'] :
+        semEvidencia ? ['/contribuicoes', 'Revisar rascunhos'] :
+            pendentes.length ? ['/candidaturas', 'Acompanhar candidaturas'] :
+                ativos.length ? ['#tarefas-painel', 'Ver minhas tarefas'] : ['/explorar', 'Explorar oportunidades']
+
+    const prioridades = acoes.filter((item) => item.quantidade > 0 && !item.consulta)
+    const atalhos = acoes.filter((item) => item.consulta || (!item.quantidade && !item.somentePendencias))
+
+    return <section className="inicio-painel painel-ilustrado">
+        <header className="destaque destaque-painel painel-boas-vindas">
+            <div className="saudacao">
+                <h2>Olá, <em>{perfil.pessoa.nome}</em></h2>
+                <p>{ativos.length ? 'Acompanhe o trabalho da sua equipe e retome suas atividades.' :
+                    'Acompanhe suas solicitações e encontre projetos para colaborar.'}</p>
+                {principal[0].startsWith('#') ? <a className="acao" href={principal[0]}>{principal[1]}</a> :
+                    <Link className="acao" to={principal[0]}>{principal[1]}</Link>}
+            </div>
+            <CenaMutua nome="painel" />
+            <div className="numeros-painel">
+                <p>Projetos criados: <strong>{criados.length}</strong></p>
+                <p>Participações em projetos em andamento: <strong>{ativos.length}</strong></p>
+                <p>Candidaturas pendentes: <strong>{pendentes.length}</strong></p>
+                <p>Experiências documentadas: <strong>{experiencias.size}</strong></p>
+            </div>
+        </header>
+        <section className="painel-proximas">
             <h3>Próximas ações</h3>
-            <ul>
-                <li><Link to="/participacoes">Convites pendentes ({convites.length})</Link></li>
-                <li><Link to="/candidaturas">Candidaturas pendentes ({pendentes.length})</Link></li>
-                <li><Link to="/contribuicoes">Contribuições aguardando confirmação ({aguardando.length})</Link></li>
-                <li><Link to="/experiencias">Experiências documentadas ({experiencias.size})</Link></li>
-                <li><Link to="/explorar">Explorar oportunidades</Link></li>
+            <ul className="acoes-painel">
+                {prioridades.map(({ destino, titulo, quantidade }) => <li key={titulo} className="acao-prioritaria">
+                    <Link to={destino}>{titulo} ({quantidade})</Link>
+                </li>)}
+                {prioridades.length === 0 && <li>Nenhuma pendência no momento.</li>}
             </ul>
+            <nav className="atalhos-atividade" aria-label="Atalhos do painel">
+                {atalhos.map(({ destino, titulo, quantidade }) => <Link key={titulo} to={destino}>{titulo} ({quantidade})</Link>)}
+                <Link to="/explorar">Explorar oportunidades</Link>
+            </nav>
         </section>
-        <section>
-            <h3>Seus projetos</h3>
-            <p>Projetos criados: {criados.length}</p>
-            <p>Participações em projetos em andamento: {ativos.length}</p>
-            <Link to="/projetos">Ver meus projetos</Link>
-            {ativos.length > 0 && <ul>{ativos.map((projeto) => <li key={projeto.id}>
-                <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link>
-                {' · '}<Link to={'/projetos/' + projeto.id + '#minha-jornada'}>Minha Jornada em {projeto.titulo}</Link>
-            </li>)}</ul>}
-        </section>
-        <section>
-            <h3>Decisões recebidas ({decisoes.length})</h3>
-            {decisoes.length === 0 ? <p>Nenhuma decisão recebida.</p> : <ul>{decisoes.map((item) =>
-                <li key={item.id}>{item.projeto} · {item.funcao} · {estadosCandidatura[item.situacao]}</li>
-            )}</ul>}
-            <Link to="/candidaturas">Ver minhas candidaturas</Link>
-        </section>
-        <section>
-            <h3>Tarefas atribuídas</h3>
-            {projetosTarefas.length === 0 ? <p>Nenhuma tarefa atribuída.</p> :
-                <ResumoTarefas projetos={projetosTarefas} usuario={usuario}
-                    responsaveis={new Set(aceitas.map((item) => item.id))} />}
-        </section>
+        <div className="grade-paineis atividade-painel">
+            <section className="painel">
+                <h3>Seus projetos</h3>
+                <Link to="/projetos">Ver meus projetos</Link>
+                {ativos.length > 0 && <ul className="lista-atividade">{ativos.map((projeto) => <li key={projeto.id}>
+                    <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link>
+                    <p>{aceitas.find((item) => item.idProjeto === projeto.id)?.papel || 'Participante'} · Em andamento</p>
+                    <Link to={'/projetos/' + projeto.id + '#minha-jornada'}>Minha Jornada em {projeto.titulo}</Link>
+                </li>)}</ul>}
+            </section>
+            <section className="painel">
+                <h3>Decisões recebidas ({decisoes.length})</h3>
+                {decisoes.length === 0 ? <p>Nenhuma decisão recebida.</p> : <ul className="lista-atividade">{decisoes.map((item) =>
+                    <li key={item.id}>{item.projeto} · {item.funcao} · {estadosCandidatura[item.situacao]}</li>
+                )}</ul>}
+                <Link to="/candidaturas">Ver minhas candidaturas</Link>
+            </section>
+            <section className="painel" id="tarefas-painel">
+                <h3>Tarefas atribuídas</h3>
+                {projetosTarefas.length === 0 ? <p>Nenhuma tarefa atribuída.</p> :
+                    <ResumoTarefas projetos={projetosTarefas} usuario={usuario}
+                        responsaveis={new Set(aceitas.map((item) => item.id))} />}
+            </section>
+        </div>
     </section>
 }
 
@@ -83,9 +120,12 @@ function ResumoTarefas({ projetos, usuario, responsaveis }) {
     const itens = consulta.dados.flatMap((tarefas, indice) => tarefas
         .filter((item) => responsaveis.has(item.idResponsavel))
         .map((tarefa) => ({ tarefa, projeto: projetos[indice] })))
+    const ordem = { EM_ANDAMENTO: 0, A_FAZER: 1, CONCLUIDA: 2 }
+    itens.sort((a, b) => ordem[a.tarefa.estado] - ordem[b.tarefa.estado])
     return itens.length === 0 ? <p>Nenhuma tarefa atribuída.</p> :
-        <ul>{itens.map(({ tarefa, projeto }) => <li key={tarefa.id}>
+        <><p className="total-tarefas"><strong>{itens.length}</strong> no seu quadro</p>
+        <ul className="lista-atividade">{itens.map(({ tarefa, projeto }) => <li key={tarefa.id}>
             {tarefa.titulo} · {estadosTarefa[tarefa.estado]} ·{' '}
             <Link to={'/projetos/' + projeto.id + '#tarefas'}>{projeto.titulo}</Link>
-        </li>)}</ul>
+        </li>)}</ul></>
 }

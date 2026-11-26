@@ -1,9 +1,11 @@
+import { MiniaturaTema } from '../components/ArteMutua'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useEffect } from 'react'
 import { projetoVisitavel } from '../colaboracao'
 import { api, useDados, useAcao } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 import Contribuicao from '../components/Contribuicao'
+import Etiqueta from '../components/Etiqueta'
 import TarefasProjeto from '../components/TarefasProjeto'
 import FormularioProjeto from '../components/FormularioProjeto'
 import { salvarProjeto, statusProjeto } from '../projetos'
@@ -46,16 +48,28 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
     const identidade = '?idSolicitante=' + usuarioSelecionado
     const proximoStatus = projeto.status === 'RASCUNHO' ? 'EM_ANDAMENTO' : ativo ? 'CONCLUIDO' : null
 
-    return <section>
+    return <section className="area-interna area-projeto">
         <Link to="/projetos">Voltar para projetos</Link>
-        <h2>{projeto.titulo}</h2>
-        {criador && <p><Link to={`/projetos/${projeto.id}/vagas`}>Gerenciar vagas</Link></p>}
+        <header className="destaque projeto-capa">
+            <div className="projeto-identidade"><h2>{projeto.titulo}</h2>
+            {minha?.status === 'ACEITA' && minha.papel && <p className="papel-projeto">Seu papel · {minha.papel}</p>}
+            <p><strong>Descrição:</strong> {projeto.descricao}</p>
+            <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
+            <p><strong>Contexto:</strong> {projeto.contexto}</p>
+            <p><Etiqueta estado={projeto.status}>{statusProjeto[projeto.status] ?? projeto.status}</Etiqueta></p>
+            <p><strong>Criador:</strong> <Link to={'/pessoas/' + projeto.idUsuario}>{nome(projeto.idUsuario)}</Link></p></div>
+            <MiniaturaTema texto={[projeto.titulo, projeto.descricao, projeto.objetivo].join(' ')} />
+        </header>
+        {criador && <p><Link className="acao secundaria" to={`/projetos/${projeto.id}/vagas`}>Gerenciar vagas</Link></p>}
+        <nav aria-label="Seções do projeto" className="etiquetas projeto-atalhos">
+            <a className="acao secundaria" href="#equipe-projeto">Equipe</a>
+            {minha?.status === 'ACEITA' && projetoVisitavel(projeto) &&
+                <a className="acao secundaria" href="#minha-jornada">Minha Jornada</a>}
+            {(criador || minha?.status === 'ACEITA') &&
+                <a className="acao secundaria" href="#tarefas">Tarefas</a>}
+            <a className="acao secundaria" href="#contribuicoes-projeto">Contribuições</a>
+        </nav>
         <Feedback acao={acao} />
-        <p><strong>Descrição:</strong> {projeto.descricao}</p>
-        <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
-        <p><strong>Contexto:</strong> {projeto.contexto}</p>
-        <p><strong>Status:</strong> {statusProjeto[projeto.status] ?? projeto.status}</p>
-        <p><strong>Criador:</strong> <Link to={'/pessoas/' + projeto.idUsuario}>{nome(projeto.idUsuario)}</Link></p>
         {criador && <>
             <details>
                 <summary>Editar projeto</summary>
@@ -68,13 +82,15 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
             }}>{ativo ? 'Concluir projeto' : 'Ativar projeto'}</button>}
             {equipe.every((item) => item.idUsuario === projeto.idUsuario) &&
                 !contribuicoes.some((item) => equipe.some((pessoa) => pessoa.id === item.idParticipacao)) &&
-                <button disabled={acao.ocupado} onClick={() => {
+                <button className="acao-risco" disabled={acao.ocupado} onClick={() => {
                     if (window.confirm('Excluir este projeto?')) acao.executar(
                         () => api('projetos/' + projeto.id + '?idUsuario=' + usuarioSelecionado, 'DELETE'),
                         'Projeto excluído.', () => navegar('/projetos'))
                 }}>Excluir projeto</button>}
         </>}
-        <div className="participantes-projeto">
+        <div className="workspace-projeto">
+        <aside className="workspace-equipe" aria-label="Equipe e informações">
+        <div id="equipe-projeto" className="participantes-projeto">
             <h3>Participações no projeto</h3>
             {criador && ativo && (convidados.length ? <details id="convite" key={preselecionado?.id ?? 'equipe'} open={Boolean(preselecionado)}>
                 <summary>Convidar participante</summary>
@@ -88,7 +104,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
             <div className="lista-participantes">
                 {equipe.map((item) => <article key={item.id}>
                     <h4><Link to={'/pessoas/' + item.idUsuario}>{nome(item.idUsuario)}</Link></h4>
-                    <p>{item.papel} · {estadosParticipacao[item.status] ?? item.status}</p>
+                    <p>{item.papel} · <Etiqueta estado={item.status}>{estadosParticipacao[item.status] ?? item.status}</Etiqueta></p>
                     <p>{item.descricaoPapel}</p>
                     {item.id === minha?.id && item.status === 'PENDENTE' &&
                         <Link to="/participacoes">Responder ao convite</Link>}
@@ -109,11 +125,20 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
                 </article>)}
             </div>
         </div>
+        <section className="workspace-dados" aria-label="Informações do projeto">
+            <h3>Informações do projeto</h3>
+            <p><strong>Contexto</strong> {projeto.contexto}</p>
+            {projeto.dataInicio && <p><strong>Início</strong> {projeto.dataInicio.split('-').reverse().join('/')}</p>}
+            {projeto.dataFim && <p><strong>Término</strong> {projeto.dataFim.split('-').reverse().join('/')}</p>}
+        </section>
+        </aside>
+        <div className="workspace-principal">
         {(criador || minha?.status === 'ACEITA') && <TarefasProjeto key={projeto.id}
             projeto={projeto} usuario={usuarioSelecionado} criador={criador} minha={minha}
             equipe={equipe} nome={nome} entregas={entregas} validacoes={validacoes} />}
 
-        <h3>Contribuições do projeto</h3>
+        <section className="projeto-entregas">
+        <h3 id="contribuicoes-projeto">Contribuições do projeto</h3>
         {ativo && minha?.status === 'ACEITA' && <Link to={'/contribuicoes?projeto=' + projeto.id}>
             Registrar contribuição neste projeto
         </Link>}
@@ -123,5 +148,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
             usuario={{ id: usuarioSelecionado, aceito: minha?.status === 'ACEITA' }} usuarios={usuarios}
             evidencias={evidencias.filter((evidencia) => evidencia.idContribuicao === item.id)}
             validacoes={validacoes.filter((validacao) => validacao.idContribuicao === item.id)} acao={acao} />)}
+        </section>
+        </div></div>
     </section>
 }

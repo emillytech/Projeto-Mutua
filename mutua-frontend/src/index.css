@@ -1,30 +1,53 @@
-
 :root {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  color: #203b33;
-  background-color: #f8faf8;
+    color-scheme: dark;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: #F7F8FF;
+    background: #080F22;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+    --fundo: #080F22;
+    --superficie: #182341;
+    --elevado: #202D50;
+    --linha: #384568;
+    --texto: #F7F8FF;
+    --suave: #C2CAE1;
+    --secundario: #101932;
+    --roxo: #855BFF;
+    --roxo-claro: #AD8AFF;
+    --roxo-profundo: #5635C9;
+    --sucesso: #A3E6B4;
+    --erro: #FFC4C4;
+    --amarelo: #FFD334;
+    --amarelo-claro: #FFE36B;
+    --laranja: #FF8A32;
+    --laranja-claro: #FFAA56;
+    --azul: #46A8FF;
+    --tinta: #080F22;
+    --sombra: #0b0f1d;
+    --raio: 1rem;
+    --espaco: clamp(1rem, 2.4vw, 1.75rem);
 }
 
-* {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  min-width: 320px;
-}
+body { margin: 0; line-height: 1.55; }
+#root { min-height: 100vh; }
+button, input, textarea, select { font: inherit; }
+h1, h2, h3, h4, h5, p { margin: 0; }
+h1, h2, h3, h4, h5 { line-height: 1.12; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.6vw, 2.75rem); letter-spacing: -.055em; }
+h3 { font-size: clamp(1.2rem, 2.4vw, 1.7rem); letter-spacing: -.035em; }
+h4 { font-size: 1.225rem; letter-spacing: -.02em; }
+h5 { font-size: 1rem; }
+p { color: var(--suave); }
+strong { color: inherit; }
+a { color: var(--azul); text-underline-offset: .2em; }
+a:hover { color: var(--amarelo); }
+:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 4px; }
+::selection { background: var(--menta); color: var(--tinta); }
 
-#root {
-  min-height: 100vh;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
 }

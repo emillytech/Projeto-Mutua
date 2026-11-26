@@ -1,0 +1,139 @@
+/* Composições da referência: descoberta, workspace e documentação. */
+.barra-mutua nav a[aria-current="page"] { border-color: var(--amarelo); color: var(--amarelo); }
+.painel-ilustrado .saudacao em { color: var(--amarelo); font-style: normal; }
+.painel-ilustrado .painel-boas-vindas { grid-template-columns: minmax(0, 1.4fr) minmax(18rem, .8fr); min-height: 15rem; }
+.painel-ilustrado .numeros-painel { gap: .7rem; }
+.painel-ilustrado .atividade-painel { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; }
+.painel-ilustrado .atividade-painel > :first-child { grid-row: auto; }
+.painel-ilustrado .atividade-painel > section { min-height: 12rem; }
+.atalhos-atividade { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .8rem; border-top: 1px solid var(--linha); padding-top: .7rem; }
+.atalhos-atividade a { font-size: .88rem; color: var(--suave); }
+.faixa-resultados { margin-block: 1rem .65rem; }
+.faixa-resultados::before { content: "✦"; color: var(--amarelo); margin-inline-end: .5rem; }
+.catalogo-oportunidades .filtros-oportunidades { box-shadow: 0 3px 0 var(--roxo-profundo); }
+.catalogo-oportunidades ul.lista-oportunidades > li {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: .65rem;
+    gap: .65rem;
+}
+.capa-vaga .miniatura-tema { height: clamp(4.4rem,7vw,6.7rem); }
+.conteudo-vaga { min-width: 0; padding: .2rem .25rem; }
+.conteudo-vaga > * + * { margin-top: .65rem; }
+.catalogo-oportunidades .lista-oportunidades > li > .acao { width: 100%; text-align: center; }
+.diretorio-pessoas .iniciais-pessoa { border-radius: 50%; box-shadow: 0 0 0 2px var(--borda-pessoa); }
+.rede-profissional .busca-pessoas { max-width: none; }
+.acoes-projetos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; align-items: start; }
+.acoes-projetos > :is(a,details) { width: 100%; }
+.acoes-projetos > a { text-align: center; background: var(--roxo-claro); color: var(--tinta); }
+.acoes-projetos > a:last-child { background: var(--laranja); }
+.acoes-projetos summary { color: var(--tinta); background: var(--amarelo); font-weight: 800; border-radius: .5rem; padding: .55rem .75rem; }
+.area-projetos .lista-projetos .cartao-projeto { grid-template-columns: minmax(7rem,20%) minmax(0,1.2fr) minmax(0,1fr) auto; }
+.projeto-contexto { padding-inline-start: .8rem; border-inline-start: 1px solid var(--linha); min-width: 0; }
+.projeto-contexto > * + * { margin-block-start: .4rem; }
+.workspace-projeto { display: grid; grid-template-columns: minmax(13rem,.78fr) minmax(0,2.35fr); gap: 1rem; align-items: start; }
+.workspace-equipe,.workspace-principal { display: grid; min-width: 0; gap: 1rem; }
+.workspace-equipe > *, .workspace-principal > #tarefas,.workspace-principal .projeto-entregas {
+    padding: .85rem;
+    border: 1px solid var(--linha);
+    border-radius: .65rem;
+    background: var(--secundario);
+}
+.workspace-equipe .lista-participantes { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.workspace-equipe .lista-participantes > article { border: 0; border-bottom: 1px solid var(--linha); box-shadow: none; padding: .55rem; }
+.workspace-equipe h3,.workspace-equipe h4 { font-size: 1.08rem; }
+.workspace-dados p { margin-top: .45rem; }
+.workspace-principal .quadro-tarefas { gap: .55rem; }
+.workspace-principal .quadro-tarefas > section { padding: .65rem; }
+.workspace-principal .quadro-tarefas > section h4 { flex-wrap: wrap; }
+.workspace-principal .quadro-tarefas article { padding: .65rem; }
+main ul:is(.registros-candidatura,.lista-vagas-admin), .lista-participacoes { grid-template-columns: minmax(0,1fr); }
+main :is(.registros-candidatura,.lista-vagas-admin,.lista-participacoes) > :is(li,article) {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .8rem; align-items: start; margin: 0;
+}
+.registro-identidade > * + * { margin-top: .45rem; }
+.registro-controles { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin: 0; }
+.registro-controles:empty { display: none; }
+.detalhe-oportunidade .layout-oportunidade { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
+.detalhe-oportunidade .layout-oportunidade > :last-child { align-self: start; background: linear-gradient(147deg,#282050,var(--secundario)); }
+.resumo-portfolio { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; }
+.resumo-portfolio > div { display: flex; flex-direction: column-reverse; gap: .15rem; padding: .65rem .85rem; color: var(--tinta); background: var(--roxo-claro); border-radius: .65rem; }
+.resumo-portfolio > div:nth-child(2) { background: var(--amarelo); }
+.resumo-portfolio > div:nth-child(3) { background: var(--laranja); }
+.resumo-portfolio dd { margin: 0; font-weight: 850; font-size: 1.5rem; }
+.area-experiencias .layout-portfolio:has(> section + section) { grid-template-columns: minmax(0,1fr); }
+.area-experiencias .sem-entregas .lista-pessoas { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.area-perfil .perfil-destaque { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); align-items: center; min-height: 0; }
+.area-perfil .perfil-destaque .etiquetas { justify-content: flex-end; }
+.area-perfil .perfil-dados { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.area-perfil .perfil-dados > :first-child { grid-row: auto; }
+.area-perfil .perfil-dados > :last-child { grid-column: auto; }
+.perfil-profissional .perfil-destaque { min-height: 0; }
+.perfil-profissional .grade-paineis > .painel { background: linear-gradient(140deg,#272051,var(--secundario) 60%); }
+.card-metadados > p { border-top: 1px solid var(--linha); padding-top: .45rem; }
+.card-metadados h3 { margin-bottom: .25rem; }
+@media (max-width: 70rem) {
+    .area-perfil .perfil-dados { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .area-projetos .lista-projetos .cartao-projeto { grid-template-columns: minmax(7rem,22%) minmax(0,1fr) auto; }
+    .area-projetos .projeto-contexto { grid-column: 2; grid-row: 2; }
+    .area-projetos .projeto-acao { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 58rem) {
+    .workspace-projeto { grid-template-columns: minmax(0,1fr); }
+    .workspace-equipe .lista-participantes { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+}
+@media (max-width: 48rem) {
+    .painel-ilustrado .painel-boas-vindas,.painel-ilustrado .atividade-painel,.acoes-projetos,
+    .area-projetos .lista-projetos .cartao-projeto,.area-perfil .perfil-destaque,.area-perfil .perfil-dados,
+    .detalhe-oportunidade .layout-oportunidade,main :is(.registros-candidatura,.lista-vagas-admin,.lista-participacoes) > :is(li,article) { grid-template-columns: minmax(0,1fr); }
+    .painel-ilustrado .atividade-painel > section { min-height: 0; }
+    .area-projetos :is(.projeto-contexto,.projeto-acao) { grid-column: auto; grid-row: auto; }
+    .area-perfil .perfil-destaque .etiquetas,.registro-controles { justify-content: flex-start; }
+    .resumo-portfolio { grid-template-columns: minmax(0,1fr); }
+    .resumo-portfolio > div { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .65rem; }
+}
+
+/* Ajustes após comparação em desktop e celular. */
+.entrada-intro h2 { font-size: clamp(2.1rem,4.12vw,3.85rem); }
+.entrada-intro { padding-inline-end: 0; }
+.entrada-etapas li { padding: .7rem; border-radius: .7rem; background: #202d50; }
+.entrada-hero > img { object-position: center 56%; }
+.capa-detalhe-vaga {
+    display: grid;
+    grid-template-columns: minmax(0,1.55fr) minmax(0,1fr);
+    align-items: center;
+    padding: .8rem 1rem;
+    gap: 1rem;
+    background: linear-gradient(112deg,var(--secundario),var(--roxo-profundo));
+    border: 1px solid var(--roxo-claro);
+    border-radius: .85rem;
+}
+.capa-detalhe-vaga h2 { font-size: clamp(1.4rem,2.9vw,2.65rem); }
+.capa-detalhe-vaga em { color: var(--amarelo); font-style: normal; }
+.capa-detalhe-vaga .miniatura-tema { height: clamp(5rem,9vw,8rem); }
+.detalhe-oportunidade .oportunidade-apresentacao { border-top-color: var(--azul); }
+main ul.registros-candidatura:has(> li:only-child),
+main ul.lista-vagas-admin:has(> li:only-child) { grid-template-columns: minmax(0,1fr); }
+.area-projetos [data-cena="programacao"] > img { object-fit: contain; object-position: right; }
+.area-experiencias .portfolio-grupo:not(.sem-entregas) > ul:has(> li:only-child) > li {
+    display: grid;
+    grid-template-columns: minmax(8rem,.78fr) minmax(0,1fr) minmax(0,1.2fr);
+    gap: 1rem;
+    align-items: start;
+}
+.portfolio-grupo .miniatura-tema { height: clamp(5rem,11vw,9rem); }
+.portfolio-contexto > * + *, .portfolio-detalhes > * + * { margin-block-start: .55rem; }
+.perfil-profissional .perfil-destaque::before,.area-perfil .perfil-destaque::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 42%;
+    height: 100%;
+    z-index: -1;
+    background: repeating-radial-gradient(ellipse at 82% 115%,transparent 0 23px,#ad8aff48 24px 25px,transparent 26px 37px);
+    mask-image: linear-gradient(90deg,transparent,#000);
+}
+.card-cabecalho[data-cena] .cabecalho-texto h4 { font-size: clamp(1.05rem,2vw,1.5rem); }
+@media (max-width: 48rem) {
+    .entrada-intro { padding-inline-end: 1rem; }
+    .capa-detalhe-vaga,.area-experiencias .portfolio-grupo:not(.sem-entregas) > ul:has(> li:only-child) > li { grid-template-columns: minmax(0,1fr); }
+}

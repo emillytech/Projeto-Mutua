@@ -1,6 +1,9 @@
+import { MiniaturaTema } from '../components/ArteMutua'
+import { Cabecalho, EstadoVazio } from '../components/Composicao'
 import { Link, useNavigate } from 'react-router'
 import { useDados, useAcao } from '../api'
 import { Feedback } from '../components/Acoes'
+import Etiqueta from '../components/Etiqueta'
 import FormularioProjeto from '../components/FormularioProjeto'
 import { projetoVisitavel } from '../colaboracao'
 import { statusProjeto } from '../projetos'
@@ -17,26 +20,32 @@ export default function Projetos({ usuarioSelecionado }) {
         ? projeto.idUsuario === usuarioSelecionado || meus.has(projeto.id)
         : projetoVisitavel(projeto))
 
-    return <section>
-        <h2>{usuarioSelecionado ? 'Meus projetos' : 'Projetos colaborativos'}</h2>
-        <p><Link to="/explorar">Explorar oportunidades</Link>
-            {usuarioSelecionado && <> · <Link to="/participacoes">Convites e participações</Link></>}</p>
+    return <section className="area-interna area-projetos">
+        <Cabecalho titulo={usuarioSelecionado ? 'Meus projetos' : 'Projetos colaborativos'} cena="programacao" descricao="Acompanhe os projetos que você cria e as equipes de que participa." tom="trabalho" />
+        <div className="acoes-projetos">
         {usuarioSelecionado === null ? <p>Selecione um usuário para cadastrar um projeto.</p> : <details>
             <summary>Novo projeto</summary>
             <FormularioProjeto idUsuario={usuarioSelecionado} acao={acao} />
             <Feedback acao={acao} />
         </details>}
+            <Link className="acao secundaria" to="/explorar">Explorar oportunidades</Link>
+            {usuarioSelecionado && <Link className="acao secundaria" to="/participacoes">Convites e participações</Link>}
+        </div>
         {erro && <p role="alert">{erro}</p>}
         {!erro && !dados && <p role="status">Carregando projetos...</p>}
-        {visiveis?.length === 0 && <p>Nenhum projeto cadastrado.</p>}
+        {visiveis?.length === 0 && <EstadoVazio titulo="Nenhum projeto cadastrado." />}
+        {visiveis?.length > 0 && <h3 className="faixa-resultados">{visiveis.length} {visiveis.length === 1 ? 'projeto' : 'projetos'}</h3>}
         <div className="lista-projetos">
-            {visiveis?.map((projeto) => <article key={projeto.id} className="cartao-projeto">
-                <h3>{projeto.titulo}</h3>
+            {visiveis?.map((projeto) => <article key={projeto.id} className="cartao-projeto" data-estado={projeto.status}>
+                <MiniaturaTema texto={[projeto.titulo, projeto.descricao, projeto.objetivo].join(' ')} />
+                <div className="projeto-dados"><h3>{projeto.titulo}</h3>
                 <p><strong>Descrição:</strong> {projeto.descricao}</p>
-                <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
+                </div><div className="projeto-contexto"><p><strong>Objetivo:</strong> {projeto.objetivo}</p>
                 <p><strong>Contexto:</strong> {projeto.contexto}</p>
-                <p><strong>Status:</strong> {statusProjeto[projeto.status] ?? projeto.status}</p>
-                <Link to={'/projetos/' + projeto.id} className="link-detalhes">Ver detalhes</Link>
+                {usuarioSelecionado && <p><strong>Equipe:</strong> {participacoes?.filter((item) => item.idProjeto === projeto.id && item.status === 'ACEITA').length ?? 0} · <strong>Seu papel:</strong>{' '}
+                    {participacoes?.find((item) => item.idProjeto === projeto.id && item.idUsuario === usuarioSelecionado && item.status === 'ACEITA')?.papel || (projeto.idUsuario === usuarioSelecionado ? 'Criador' : 'Participante')}</p>}
+                </div><div className="projeto-acao"><Etiqueta estado={projeto.status}>{statusProjeto[projeto.status] ?? projeto.status}</Etiqueta>
+                <Link to={'/projetos/' + projeto.id} className="link-detalhes">Ver detalhes</Link></div>
             </article>)}
         </div>
     </section>

@@ -1,3 +1,4 @@
+import { Cabecalho } from '../components/Composicao'
 import { Link, useSearchParams } from 'react-router'
 import { useDados, useAcao } from '../api'
 import { Feedback } from '../components/Acoes'
@@ -19,8 +20,8 @@ export default function Contribuicoes({ usuarioSelecionado }) {
     const entregas = contribuicoes.filter((item) => minhas.some((autor) =>
         autor.id === item.idParticipacao && projetoDa(autor)))
 
-    return <section>
-        <h2>Minhas contribuições</h2>
+    return <section className="area-entregas">
+        <Cabecalho titulo="Minhas contribuições" descricao="Documente suas entregas e acompanhe evidências, revisões e confirmações." tom="registro" />
         <Feedback acao={acao} />
         {filtro > 0 && <p><Link to="/contribuicoes">Ver contribuições de todos os projetos</Link></p>}
         {usuarioSelecionado === null ? <p>Selecione um usuário de demonstração.</p> :
@@ -33,7 +34,7 @@ export default function Contribuicoes({ usuarioSelecionado }) {
                     {entregas.map((item) => {
                         const autor = minhas.find((pessoa) => pessoa.id === item.idParticipacao)
                         const projeto = projetoDa(autor)
-                        return <div key={item.id}>
+                        return <div key={item.id} className="registro-entrega">
                             <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link>
                             <Contribuicao item={item} autor={autor} projeto={projeto}
                                 usuario={{ id: usuarioSelecionado, aceito: autor.status === 'ACEITA' }} usuarios={usuarios}

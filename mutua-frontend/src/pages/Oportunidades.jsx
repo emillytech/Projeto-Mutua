@@ -1,7 +1,10 @@
+import { MiniaturaTema } from '../components/ArteMutua'
+import { Cabecalho, EstadoVazio } from '../components/Composicao'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, useAcao, useDados } from '../api'
 import { estadosCandidatura as situacoes, candidaturasDe as caminhoMinhas } from '../colaboracao'
+import Etiqueta from '../components/Etiqueta'
 import { Feedback, Formulario } from '../components/Acoes'
 
 const modalidades = { REMOTA: 'Remota', PRESENCIAL: 'Presencial', HIBRIDA: 'Híbrida' }
@@ -28,24 +31,30 @@ function EstadoDados({ erro, recarregar, children }) {
 }
 
 function ResumoVaga({ vaga }) {
-    return <>
+    return <div className="informacoes-vaga">
         <p><strong>Objetivo</strong> {vaga.objetivo || 'Não informado'}</p>
         <p><strong>Criador</strong> <Link to={'/pessoas/' + vaga.idCriador}>{vaga.criador}</Link></p>
         <p><strong>Área</strong> {vaga.area} · {modalidades[vaga.modalidade]}</p>
-        <p><strong>Habilidades e tecnologias</strong> {vaga.tecnologias}</p>
-        <p><strong>Condições de colaboração</strong> {vaga.condicoes}</p>
-        <p><strong>{vaga.remunerada ? 'Colaboração remunerada' : 'Colaboração não remunerada'}</strong></p>
-        <p>{vaga.disponiveis > 0 ? `${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Sem vagas disponíveis'}</p>
-    </>
+        <div><strong>Habilidades e tecnologias</strong><div className="etiquetas">
+            {vaga.tecnologias.split(/[,;]/).map((item) => item.trim()).filter(Boolean)
+                .map((item, indice) => <Etiqueta key={indice}>{item}</Etiqueta>)}
+        </div></div>
+        <p className="condicoes"><strong>Condições de colaboração</strong> {vaga.condicoes}</p>
+        <Etiqueta tom={vaga.remunerada ? 'positivo' : 'neutro'}>
+            {vaga.remunerada ? 'Colaboração remunerada' : 'Colaboração não remunerada'}
+        </Etiqueta>
+        <p className="vagas-disponiveis"><Etiqueta tom={vaga.disponiveis > 0 ? 'positivo' : 'atencao'}>{vaga.disponiveis > 0 ? `${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Sem vagas disponíveis'}</Etiqueta></p>
+    </div>
 }
 
-export function Explorar() {
-    const consulta = useDados(['oportunidades'])
+export function Explorar({ usuario }) {
+    const consulta = useDados(usuario ? ['oportunidades', caminhoMinhas(usuario)] : ['oportunidades'])
     const [busca, setBusca] = useState('')
     const [area, setArea] = useState('')
     const [modalidade, setModalidade] = useState('')
-    const [disponibilidade, setDisponibilidade] = useState('')
+    const [disponibilidade, setDisponibilidade] = useState('disponivel')
     const vagas = consulta.dados?.[0]
+    const inscricoes = consulta.dados?.[1] ?? []
     const areas = [...new Set(vagas?.map((vaga) => vaga.area))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
     const termos = normalizar(busca).trim().split(/\s+/).filter(Boolean)
     const resultados = vagas?.filter((vaga) => {
@@ -55,10 +64,10 @@ export function Explorar() {
             (!disponibilidade || (vaga.disponiveis > 0) === (disponibilidade === 'disponivel'))
     })
 
-    return <section>
-        <h2>Explorar oportunidades</h2>
+    return <section className="catalogo-oportunidades">
+        <Cabecalho titulo={<>Explorar <em>oportunidades</em></>} cena="descoberta" descricao="Encontre projetos para colaborar por área, tecnologia e modalidade de trabalho." tom="explorar" />
         {!vagas ? <EstadoDados {...consulta}>Carregando oportunidades...</EstadoDados> : <>
-            <div className="formulario-perfil">
+            <div className="formulario-perfil filtros-oportunidades painel">
                 <label>Buscar por nome ou tecnologia
                     <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
                 </label>
@@ -82,10 +91,21 @@ export function Explorar() {
                     </select>
                 </label>
             </div>
-            {resultados.length === 0 ? <p role="status">Nenhuma oportunidade encontrada.</p> :
-                <ul className="lista-pessoas">{resultados.map((vaga) => <li key={vaga.id}>
-                    <h3><Link to={'/explorar/' + vaga.id}>{vaga.projeto} · {vaga.funcao}</Link></h3>
+            <h3 className="faixa-resultados">{resultados.length} {resultados.length === 1 ? 'oportunidade encontrada' : 'oportunidades encontradas'}</h3>
+            {resultados.length === 0 ? <EstadoVazio titulo="Nenhuma oportunidade encontrada."
+                descricao="Ajuste a busca ou os filtros para procurar outras vagas.">
+                <button onClick={() => { setBusca(''); setArea(''); setModalidade(''); setDisponibilidade('disponivel') }}>Limpar filtros</button>
+            </EstadoVazio> :
+                <ul className="lista-pessoas lista-oportunidades">{resultados.map((vaga) => <li key={vaga.id}>
+                    <div className="capa-vaga"><MiniaturaTema texto={[vaga.funcao, vaga.tecnologias, vaga.area].join(' ')} /></div>
+                    <div className="conteudo-vaga"><header className="cabecalho-oportunidade">
+                        <h3><Link to={'/explorar/' + vaga.id}>{vaga.projeto} · {vaga.funcao}</Link></h3>
+                    </header>
+                    <p className="descricao-oportunidade">{vaga.descricao}</p>
+                    {inscricoes.filter((item) => item.idVaga === vaga.id).map((item) => <Etiqueta
+                        key={item.id} estado={item.situacao}>Candidatura {situacoes[item.situacao].toLowerCase()}</Etiqueta>)}
                     <ResumoVaga vaga={vaga} />
+                    </div><Link className="acao" to={'/explorar/' + vaga.id}>Ver oportunidade</Link>
                 </li>)}</ul>}
         </>}
     </section>
@@ -99,29 +119,40 @@ export function DetalheOportunidade({ usuario }) {
     const [vaga, minhas] = consulta.dados ?? []
     const inscricao = minhas?.find((item) => item.idVaga === vaga?.id)
 
-    return <section>
+    return <section className="detalhe-oportunidade">
         <Link to="/explorar">Voltar para Explorar</Link>
         <Feedback acao={acao} />
         {!vaga ? <EstadoDados {...consulta}>Carregando oportunidade...</EstadoDados> : <>
-            <h2>{vaga.projeto} · {vaga.funcao}</h2>
-            <p>{vaga.descricao}</p>
-            <ResumoVaga vaga={vaga} />
-            <p><Link to={'/projetos/' + vaga.idProjeto}>Ver projeto</Link></p>
-            {inscricao ? <p>Sua candidatura está {situacoes[inscricao.situacao].toLowerCase()}.{' '}
-                <Link to="/candidaturas">Acompanhar minhas candidaturas</Link></p> :
-                usuario === vaga.idCriador ? <Link to={'/projetos/' + vaga.idProjeto + '/vagas'}>Gerenciar vagas</Link> :
-                    !usuario ? <p>Selecione um usuário de demonstração para se candidatar.</p> :
-                        vaga.disponiveis > 0 && <Formulario campos={camposMotivacao} acao={acao}
-                            botao="Enviar candidatura" onSalvar={(dados) => acao.executar(
-                                () => api(caminhoVaga(id) + '/candidaturas' + identidade(usuario), 'POST', dados),
-                                'Candidatura enviada.')} />}
+            <header className="capa-detalhe-vaga">
+                <div><h2>{vaga.projeto} · <em>{vaga.funcao}</em></h2><p>{vaga.area} · {modalidades[vaga.modalidade]}</p></div>
+                <MiniaturaTema texto={[vaga.funcao, vaga.tecnologias, vaga.area].join(' ')} />
+            </header>
+            <div className="layout-oportunidade">
+                <div className="painel oportunidade-apresentacao">
+                    <h3>Sobre a oportunidade</h3>
+                    <p>{vaga.descricao}</p>
+                    <ResumoVaga vaga={vaga} />
+                    <Link to={'/projetos/' + vaga.idProjeto} className="acao secundaria">Ver projeto</Link>
+                </div>
+                <section className="painel">
+                    <h3>Candidatura</h3>
+                    {inscricao ? <p>Sua candidatura está {situacoes[inscricao.situacao].toLowerCase()}.{' '}
+                        <Link to="/candidaturas">Acompanhar minhas candidaturas</Link></p> :
+                        usuario === vaga.idCriador ? <Link to={'/projetos/' + vaga.idProjeto + '/vagas'}>Gerenciar vagas</Link> :
+                            !usuario ? <p>Selecione um usuário de demonstração para se candidatar.</p> :
+                                vaga.disponiveis > 0 ? <Formulario campos={camposMotivacao} acao={acao}
+                                    botao="Enviar candidatura" onSalvar={(dados) => acao.executar(
+                                        () => api(caminhoVaga(id) + '/candidaturas' + identidade(usuario), 'POST', dados),
+                                        'Candidatura enviada.')} /> : <p>Sem vagas disponíveis.</p>}
+                </section>
+            </div>
         </>}
     </section>
 }
 
 export function MinhasCandidaturas({ usuario }) {
-    return <section>
-        <h2>Minhas candidaturas</h2>
+    return <section className="central-candidaturas">
+        <Cabecalho titulo="Minhas candidaturas" descricao="Acompanhe pedidos e decisões dos projetos aos quais você se candidatou." tom="registro" />
         <Link to="/explorar">Explorar oportunidades</Link>
         {usuario ? <ListaCandidaturas usuario={usuario} /> : <p>Selecione um usuário de demonstração.</p>}
     </section>
@@ -144,11 +175,12 @@ function ListaCandidaturas({ usuario, vaga, podeAceitar, atualizarVagas }) {
     return <>
         <Feedback acao={acao} />
         {!candidaturas ? <EstadoDados {...consulta}>Carregando candidaturas...</EstadoDados> :
-            candidaturas.length === 0 ? <p>Nenhuma candidatura.</p> :
-                <ul className="lista-pessoas">{candidaturas.map((item) => <li key={item.id}>
-                    <h3>{vaga ? item.candidato : item.projeto + ' · ' + item.funcao}</h3>
-                    <p>Situação <strong>{situacoes[item.situacao]}</strong></p>
-                    <p>{item.motivacao}</p>
+            candidaturas.length === 0 ? <EstadoVazio titulo="Nenhuma candidatura." /> :
+                <ul className="lista-pessoas registros-candidatura">{candidaturas.map((item) => <li key={item.id}>
+                    <div className="registro-identidade"><h3>{vaga ? item.candidato : item.projeto + ' · ' + item.funcao}</h3>
+                    <p>Situação <Etiqueta estado={item.situacao}>{situacoes[item.situacao]}</Etiqueta></p>
+                    <p>{item.motivacao}</p></div>
+                    <div className="registro-controles">
                     {!vaga && item.situacao === 'ACEITA' &&
                         <Link to={'/projetos/' + item.idProjeto}>Abrir projeto</Link>}
                     {item.situacao === 'PENDENTE' && (vaga ? <>
@@ -157,16 +189,16 @@ function ListaCandidaturas({ usuario, vaga, podeAceitar, atualizarVagas }) {
                         <button disabled={acao.ocupado} onClick={() => alterar(
                             item, 'decisao', { aceitar: false }, 'Candidatura recusada.')}>Recusar candidatura</button>
                     </> : <button disabled={acao.ocupado} onClick={() => alterar(
-                        item, 'cancelamento', undefined, 'Candidatura cancelada.')}>Cancelar candidatura</button>)}
+                        item, 'cancelamento', undefined, 'Candidatura cancelada.')}>Cancelar candidatura</button>)}</div>
                 </li>)}</ul>}
     </>
 }
 
 export function GerenciarVagas({ usuario }) {
     const { id } = useParams()
-    return <section>
+    return <section className="central-vagas">
         <Link to={'/projetos/' + id}>Voltar ao projeto</Link>
-        <h2>Vagas do projeto</h2>
+        <Cabecalho titulo="Vagas do projeto" descricao="Organize as posições e acompanhe as candidaturas." tom="trabalho" />
         {usuario ? <VagasProjeto id={id} usuario={usuario} /> : <p>Selecione o criador do projeto.</p>}
     </section>
 }
@@ -191,14 +223,18 @@ function VagasProjeto({ id, usuario }) {
                     }), 'Vaga publicada.')} />
             </details> : <p>Somente projetos em andamento podem publicar vagas.</p>}
             {vagas.length === 0 ? <p>Nenhuma vaga publicada.</p> :
-                <ul className="lista-pessoas">{vagas.map((vaga) => <li key={vaga.id}>
-                    <h3>{vaga.funcao}</h3>
+                <ul className="lista-pessoas lista-vagas-admin">{vagas.map((vaga) => <li key={vaga.id}>
+                    <div className="registro-identidade"><h3>{vaga.funcao}</h3>
+                    <p>{vaga.descricao}</p>
+                    <p><strong>Tecnologias</strong> {vaga.tecnologias}</p>
+                    <p><strong>Modalidade</strong> {modalidades[vaga.modalidade]}</p>
+                    <p className="condicoes"><strong>Condições</strong> {vaga.condicoes}</p>
                     <p>{vaga.aberta && emAndamento ? `Aberta · ${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Encerrada'}</p>
-                    <button type="button" aria-expanded={selecao?.id === vaga.id} onClick={() =>
+                    </div><div className="registro-controles"><button type="button" aria-expanded={selecao?.id === vaga.id} onClick={() =>
                         selecionarVaga(selecao?.id === vaga.id ? null : vaga)}>Ver candidaturas</button>{' '}
                     {vaga.aberta && <button disabled={acao.ocupado} onClick={() => acao.executar(
                         () => api(caminhoVaga(vaga.id) + '/encerramento' + identidade(usuario), 'PATCH'),
-                        'Vaga encerrada.')}>Encerrar vaga</button>}
+                        'Vaga encerrada.')}>Encerrar vaga</button>}</div>
                 </li>)}</ul>}
         </>}
         {selecionada && <section>

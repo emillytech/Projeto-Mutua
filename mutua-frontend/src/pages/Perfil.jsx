@@ -1,4 +1,6 @@
-import { Link } from 'react-router'
+import { Iniciais } from '../components/ArteMutua'
+import { Cabecalho } from '../components/Composicao'
+import { Link, useSearchParams } from 'react-router'
 import { api, useAcao, useDados } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 
@@ -18,10 +20,13 @@ const camposPerfil = [
 ]
 
 export default function Perfil({ usuarioSelecionado, onSalvar }) {
+    const [searchParams] = useSearchParams()
+    const abrirCadastro = searchParams.get('cadastro') === '1'
     const cadastro = useAcao(onSalvar)
-    return <section>
-        <h2>Meu perfil</h2>
-        <details>
+
+    return <section className="area-interna area-perfil">
+        <Cabecalho titulo="Meu perfil" descricao="Organize sua apresentação profissional e mantenha seus dados atualizados." tom="rede" />
+        <details open={abrirCadastro}>
             <summary>Cadastrar usuário de demonstração</summary>
             <Formulario campos={camposIdentificacao} acao={cadastro} botao="Cadastrar usuário"
                 onSalvar={(dados) => cadastro.executar(() => api('usuarios', 'POST', dados), 'Usuário cadastrado.')} />
@@ -44,16 +49,17 @@ function PerfilSelecionado({ idUsuario, onSalvar }) {
     const [usuario] = dados
 
     return <>
-        <Link to={'/pessoas/' + idUsuario}>Ver perfil na demonstração</Link>
-        <dl>
-            {camposPerfil.map(({ nome, rotulo }) => <div key={nome}>
-                <dt>{rotulo}</dt>
-                <dd>{usuario[nome] || 'Não informado'}</dd>
-            </div>)}
-        </dl>
+        <header className="destaque perfil-destaque">
+            <div className="perfil-identidade"><Iniciais nome={usuario.nome} /><div><h3>{usuario.nome}</h3>
+                {usuario.tituloProfissional && <p>{usuario.tituloProfissional}</p>}</div></div>
+            <div className="etiquetas">
+                <Link className="acao" to={'/pessoas/' + idUsuario}>Ver perfil na demonstração</Link>
+                <Link className="acao secundaria" to="/experiencias">Minhas experiências</Link>
+            </div>
+        </header>
         <Feedback acao={edicao} />
         <details>
-            <summary>Editar perfil</summary>
+            <summary className="acao">Editar perfil</summary>
             <Formulario campos={camposPerfil} valores={usuario} acao={edicao}
                 botao="Salvar alterações" onSalvar={(dadosPerfil) => edicao.executar(
                     () => api(path + '?idUsuario=' + idUsuario, 'PUT',
@@ -61,5 +67,19 @@ function PerfilSelecionado({ idUsuario, onSalvar }) {
                     'Perfil atualizado.'
                 )} />
         </details>
+        <div className="grade-paineis perfil-dados">
+            {[
+                ['Identificação profissional', ['nome', 'email', 'tituloProfissional']],
+                ['Apresentação', ['bio']],
+                ['Habilidades e interesses', ['habilidades', 'areaInteresse']],
+                ['Localização', ['cidade', 'estado']]
+            ].map(([titulo, nomes]) => <section key={titulo} className="painel">
+                <h3>{titulo}</h3>
+                <dl>
+                    {camposPerfil.filter(({ nome }) => nomes.includes(nome)).map(({ nome, rotulo }) =>
+                        <div key={nome}><dt>{rotulo}</dt><dd>{usuario[nome] || 'Não informado'}</dd></div>)}
+                </dl>
+            </section>)}
+        </div>
     </>
 }

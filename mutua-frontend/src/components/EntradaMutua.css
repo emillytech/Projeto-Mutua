@@ -1,0 +1,1244 @@
+.entrada-ilustrada {
+    display: grid;
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+}
+
+.entrada-ilustrada :is(h2, h3) em {
+    color: var(--amarelo);
+    font-style: normal;
+}
+
+.entrada-hero {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    align-items: center;
+
+    min-height: clamp(22rem, 31vw, 28rem);
+
+    overflow: hidden;
+
+    background: linear-gradient(115deg,
+            #0b1025 5%,
+            #17113a 55%,
+            #44228d 100%);
+
+    border: 1px solid var(--roxo);
+    border-bottom: 4px solid var(--roxo);
+    border-radius: 1.25rem;
+}
+
+.entrada-intro {
+    position: relative;
+    z-index: 1;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.entrada-intro h2 {
+    font-size: clamp(1.95rem, 3.65vw, 3.45rem);
+    line-height: 1.04;
+    letter-spacing: -.055em;
+}
+
+.entrada-intro p {
+    margin-block: 1rem;
+    max-width: 35ch;
+}
+
+.entrada-intro .etiquetas {
+    flex-wrap: wrap;
+}
+
+.entrada-hero>img {
+    position: absolute;
+    inset: 0 0 0 auto;
+
+    width: 80%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: 60% center;
+
+    mask-image: linear-gradient(90deg,
+            transparent 0%,
+            #000 24%);
+}
+
+.entrada-jornada {
+    text-align: center;
+}
+
+.entrada-marcos,
+.entrada-etapas,
+.entrada-beneficios ul {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+}
+
+.entrada-marcos {
+    position: relative;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 1.25rem;
+}
+
+.entrada-marcos::before {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    left: 10%;
+    width: 80%;
+    border-top: 2px dashed var(--roxo-claro);
+}
+
+.entrada-marcos li,
+.entrada-beneficios li {
+    --cor-marco: var(--roxo-claro);
+}
+
+.entrada-marcos li:nth-child(2),
+.entrada-beneficios li:nth-child(2) {
+    --cor-marco: var(--amarelo);
+}
+
+.entrada-marcos li:nth-child(3),
+.entrada-beneficios li:nth-child(3) {
+    --cor-marco: var(--azul);
+}
+
+.entrada-marcos li:nth-child(4) {
+    --cor-marco: var(--laranja);
+}
+
+.entrada-marcos li>span,
+.entrada-beneficios li>span,
+.numero-etapa {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-inline: auto;
+    width: 3.75rem;
+    aspect-ratio: 1;
+    border-radius: 32% 42% 35% 45%;
+    background: var(--cor-marco, var(--roxo-claro));
+    color: var(--tinta);
+    box-shadow: 0 0 1.2rem color-mix(in srgb, var(--cor-marco, var(--roxo)) 55%, transparent);
+    font-size: 1.65rem;
+    font-weight: 850;
+}
+
+.entrada-marcos h4 {
+    width: fit-content;
+    margin: .7rem auto .35rem;
+    padding: .15rem .65rem;
+    border-radius: 1rem;
+    background: var(--cor-marco);
+    color: var(--tinta);
+}
+
+.entrada-marcos p {
+    max-width: 24ch;
+    margin-inline: auto;
+}
+
+.entrada-percurso,
+.entrada-beneficios {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 2.2fr);
+    align-items: center;
+    gap: 1.3rem;
+}
+
+.entrada-percurso {
+    border: 1px solid var(--linha);
+    border-inline-start: 4px solid var(--roxo);
+    border-radius: 1rem;
+    background: var(--secundario);
+    padding: 1.25rem;
+}
+
+.entrada-etapas,
+.entrada-beneficios ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.entrada-etapas li {
+    display: grid;
+    gap: .55rem;
+    align-content: start;
+    text-align: center;
+}
+
+.entrada-etapas .numero-etapa {
+    width: 2.6rem;
+    font-size: .9rem;
+}
+
+.entrada-etapas li:nth-child(2) {
+    --cor-marco: var(--azul);
+}
+
+.entrada-etapas li:nth-child(3) {
+    --cor-marco: var(--laranja);
+}
+
+.entrada-beneficios li {
+    border: 1px solid var(--cor-marco);
+    border-radius: .85rem;
+    padding: .85rem;
+    background: var(--secundario);
+    display: grid;
+    gap: .5rem;
+}
+
+.entrada-beneficios li>span {
+    width: 2.35rem;
+    margin: 0;
+    font-size: 1rem;
+}
+
+.entrada-chamada {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.3rem;
+    border-radius: 1rem;
+    background: linear-gradient(115deg, #252653, #512fb9);
+}
+
+.entrada-chamada>img {
+    width: 100%;
+    border-radius: .7rem;
+}
+
+.entrada-rodape {
+    padding: 1.3rem 0;
+    border-top: 1px solid var(--linha);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.6rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.entrada-rodape nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.entrada-rodape>p {
+    max-width: 35ch;
+}
+
+@media (max-width: 48rem) {
+
+    .entrada-hero,
+    .entrada-percurso,
+    .entrada-beneficios {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .entrada-hero>img {
+        position: relative;
+        width: 100%;
+        height: clamp(10rem, 55vw, 22rem);
+        mask-image: linear-gradient(180deg, transparent, #000 14%);
+    }
+
+    .entrada-marcos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .entrada-marcos::before {
+        content: none;
+    }
+
+    .entrada-chamada {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+    }
+
+    .entrada-chamada>img {
+        width: 6rem;
+    }
+}
+
+@media (max-width: 33rem) {
+
+    /* Ajustes do Hero em telas pequenas */
+    .entrada-intro h2 {
+        font-size: clamp(1.5rem, 7vw, 1.9rem);
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+    }
+
+    /* Botões com largura uniforme */
+    .entrada-intro .etiquetas {
+        display: grid;
+        grid-template-columns: 1fr;
+        width: min(100%, 16rem);
+        gap: 0.65rem;
+    }
+
+    .entrada-intro .etiquetas .acao {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Enquadramento da ilustração */
+    .entrada-hero>img {
+        height: clamp(9rem, 45vw, 12rem);
+        object-position: center;
+    }
+
+    .entrada-etapas,
+    .entrada-beneficios ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entrada-etapas li {
+        grid-template-columns: auto minmax(0, 1fr);
+        text-align: start;
+    }
+}
+
+/* =========================================
+   HOME — JORNADA ILUSTRADA
+   ========================================= */
+
+.entrada-jornada {
+    position: relative;
+    padding: 2rem 1.5rem;
+    border: 1px solid #39305f;
+    border-radius: 1.4rem;
+    background:
+        radial-gradient(ellipse at 50% 0%,
+            rgba(133, 91, 255, 0.18),
+            transparent 70%),
+        #10172f;
+    overflow: hidden;
+}
+
+.entrada-jornada h3 {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    margin-bottom: 0.5rem;
+}
+
+.entrada-marcos {
+    position: relative;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+/* Caminho luminoso entre as etapas */
+.entrada-marcos::before {
+    content: "";
+    position: absolute;
+    top: 2.5rem;
+    left: 10%;
+    width: 80%;
+    height: 4px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg,
+            #ad8aff,
+            #ffd334,
+            #46a8ff,
+            #ff8a32);
+    box-shadow: 0 0 18px rgba(133, 91, 255, 0.6);
+}
+
+.entrada-marcos li {
+    position: relative;
+    z-index: 1;
+    padding: 0 0.5rem 0.75rem;
+}
+
+/* Marcadores com profundidade */
+.entrada-marcos li>span {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1.3rem;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.35),
+        0 0 26px color-mix(in srgb,
+            var(--cor-marco) 55%,
+            transparent);
+    font-size: 2rem;
+    transform: rotate(-5deg);
+}
+
+.entrada-marcos li:nth-child(even)>span {
+    transform: rotate(5deg);
+}
+
+.entrada-marcos h4 {
+    margin-top: 1rem;
+    padding: 0.3rem 0.9rem;
+    font-weight: 800;
+    border-radius: 999px;
+}
+
+.entrada-marcos p {
+    max-width: 24ch;
+    margin: 0.65rem auto 0;
+    line-height: 1.5;
+}
+
+/* Responsividade */
+@media (max-width: 48rem) {
+    .entrada-jornada {
+        padding: 1.5rem 0.75rem;
+    }
+
+    .entrada-marcos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .entrada-marcos::before {
+        content: none;
+    }
+
+    .entrada-marcos li {
+        padding: 1rem 0.5rem;
+        border: 1px solid rgba(173, 138, 255, 0.25);
+        border-radius: 1rem;
+        background: #17203e;
+    }
+
+    .entrada-marcos li>span {
+        width: 3.5rem;
+        height: 3.5rem;
+        font-size: 1.5rem;
+    }
+
+    .entrada-marcos h4 {
+        padding: 0.25rem 0.45rem;
+        font-size: 0.85rem;
+    }
+
+    .entrada-marcos p {
+        font-size: 0.85rem;
+    }
+}
+
+/* Ícones SVG da jornada */
+.entrada-marcos li>span svg {
+    width: 2rem;
+    height: 2rem;
+    display: block;
+}
+
+/* =========================================
+   HOME — COMO FUNCIONA
+   ========================================= */
+
+.entrada-percurso {
+    position: relative;
+    padding: 1.75rem;
+    gap: 2rem;
+    background: linear-gradient(135deg, #151b39, #10172e);
+    border: 1px solid #51428d;
+    border-left: 4px solid #855bff;
+    border-radius: 1.25rem;
+}
+
+.entrada-percurso>div>h3 {
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    margin-bottom: 0.5rem;
+}
+
+.entrada-percurso>div>p {
+    color: #c2cae1;
+    line-height: 1.6;
+}
+
+/* Cartões das três etapas */
+.entrada-etapas {
+    gap: 0.9rem;
+}
+
+.entrada-etapas li {
+    --cor-marco: #ad8aff;
+
+    padding: 1.4rem 1rem;
+    border: 1px solid var(--cor-marco);
+    border-radius: 1rem;
+    background: linear-gradient(160deg, #252c52, #19213d);
+    box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.3);
+
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.entrada-etapas li:nth-child(2) {
+    --cor-marco: #46a8ff;
+}
+
+.entrada-etapas li:nth-child(3) {
+    --cor-marco: #ff8a32;
+}
+
+.entrada-etapas li:hover {
+    transform: translateY(-3px);
+    box-shadow: 4px 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+.entrada-etapas .numero-etapa {
+    width: 3rem;
+    font-size: 1rem;
+    border-radius: 0.9rem;
+}
+
+.entrada-etapas h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+}
+
+.entrada-etapas p {
+    color: #d6dcf2;
+    line-height: 1.5;
+}
+
+.entrada-etapas a {
+    display: inline-block;
+    margin-top: 0.6rem;
+    color: var(--cor-marco);
+    font-weight: 700;
+    text-underline-offset: 4px;
+}
+
+.entrada-etapas a:hover {
+    color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrada-etapas li {
+        transition: none;
+    }
+}
+
+/* Mobile */
+@media (max-width: 33rem) {
+    .entrada-percurso {
+        padding: 1.2rem;
+        gap: 1.2rem;
+    }
+
+    .entrada-etapas li {
+        align-items: center;
+        text-align: left;
+        padding: 1rem;
+    }
+
+    .entrada-etapas .numero-etapa {
+        margin: 0;
+    }
+}
+
+/* HOME — POR ONDE COMEÇAR */
+
+.entrada-direcoes {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+    border: 1px solid #59418f;
+    border-radius: 1.25rem;
+    background:
+        radial-gradient(circle at 0% 50%, #34206155, transparent 55%),
+        #111832;
+}
+
+.direcoes-kicker {
+    color: #ad8aff;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    font-weight: 800;
+}
+
+.entrada-direcoes-intro h3 {
+    margin: 0.8rem 0;
+    font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+    line-height: 1.15;
+}
+
+.entrada-direcoes-intro p {
+    color: #c2cae1;
+    line-height: 1.6;
+}
+
+.entrada-direcoes-links {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.direcao {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    color: #ffffff;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.direcao:hover {
+    transform: translateX(4px);
+}
+
+.direcao:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+.direcao-explorar {
+    background: linear-gradient(110deg, #5933b9, #31205c);
+    border: 1px solid #ad8aff;
+}
+
+.direcao-pessoas {
+    background: linear-gradient(110deg, #203259, #15203c);
+    border: 1px solid #ff8a32;
+}
+
+
+/* Ícones dos caminhos de entrada */
+
+.direcao-icone {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3.2rem;
+
+    width: 3.2rem;
+    height: 3.2rem;
+
+    border-radius: 0.9rem;
+    background: #ffd334;
+    color: #080f22;
+
+    box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.3),
+        0 0 16px rgba(255, 211, 52, 0.2);
+}
+
+.direcao-pessoas .direcao-icone {
+    background: #ff8a32;
+
+    box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.3),
+        0 0 16px rgba(255, 138, 50, 0.2);
+}
+
+.direcao-icone svg {
+    display: block;
+    width: 1.7rem;
+    height: 1.7rem;
+}
+
+/* Ajuste dos ícones no celular */
+
+@media (max-width: 33rem) {
+    .direcao-icone {
+        flex-basis: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .direcao-icone svg {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+}
+
+
+.direcao-pessoas .direcao-numero {
+    background: #ff8a32;
+}
+
+.direcao h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+}
+
+.direcao p {
+    margin: 0 0 0.65rem;
+    color: #e0def3;
+    line-height: 1.45;
+}
+
+.direcao strong {
+    color: #ffd334;
+}
+
+/* Tablet e celular */
+
+@media (max-width: 48rem) {
+    .entrada-direcoes {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 33rem) {
+    .direcao {
+        align-items: flex-start;
+        gap: 0.85rem;
+        padding: 1rem;
+    }
+
+    .direcao-numero {
+        flex-basis: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .direcao {
+        transition: none;
+    }
+}
+
+/* =========================================
+   HOME — BENEFÍCIOS EM DESTAQUE
+   ========================================= */
+
+.entrada-beneficios-v2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.3rem;
+}
+
+.entrada-beneficios-intro {
+    max-width: 48rem;
+}
+
+.beneficios-kicker {
+    color: #ad8aff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.entrada-beneficios-intro h3 {
+    margin: 0.6rem 0;
+    font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+    line-height: 1.15;
+}
+
+.entrada-beneficios-intro p {
+    color: #c2cae1;
+    line-height: 1.6;
+}
+
+/* Composição assimétrica */
+
+.entrada-beneficios-v2 ul {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(9rem, auto));
+    gap: 1rem;
+}
+
+/* Estilo compartilhado */
+
+.entrada-beneficios-v2 li {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 1.5rem;
+    border-radius: 1.15rem;
+    overflow: hidden;
+}
+
+.entrada-beneficios-v2 li>span {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: 0.8rem;
+    background: var(--cor-marco);
+    color: #080f22;
+}
+
+.entrada-beneficios-v2 li svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.entrada-beneficios-v2 li h4 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.entrada-beneficios-v2 li p {
+    margin: 0;
+    line-height: 1.55;
+    color: #dce2f4;
+}
+
+/* Benefício principal */
+
+.entrada-beneficios-v2 li:first-child {
+    grid-row: span 2;
+    --cor-marco: #ffd334;
+
+    min-height: 19rem;
+    background: linear-gradient(135deg,
+            #6940d4,
+            #342066);
+
+    border: 1px solid #ad8aff;
+}
+
+.entrada-beneficios-v2 li:first-child h4 {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+}
+
+.entrada-beneficios-v2 li:first-child p {
+    max-width: 36ch;
+    color: #f0e8ff;
+}
+
+.beneficio-mensagem {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: #ffe18a;
+    font-size: 0.95rem;
+}
+
+/* Benefícios complementares */
+
+.entrada-beneficios-v2 li:nth-child(2) {
+    --cor-marco: #ff8a32;
+    background: #1b2547;
+    border: 1px solid #ff8a32;
+}
+
+.entrada-beneficios-v2 li:nth-child(3) {
+    --cor-marco: #46a8ff;
+    background: #172443;
+    border: 1px solid #46a8ff;
+}
+
+/* Responsividade */
+
+@media (max-width: 48rem) {
+    .entrada-beneficios-v2 ul {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+    }
+
+    .entrada-beneficios-v2 li:first-child {
+        grid-row: auto;
+        min-height: 13rem;
+    }
+}
+
+@media (max-width: 33rem) {
+    .entrada-beneficios-v2 li {
+        padding: 1.25rem;
+    }
+
+    .entrada-beneficios-v2 li:first-child {
+        min-height: 12rem;
+    }
+}
+
+/* HOME — PROPÓSITO DA MÚTUA */
+
+.entrada-proposito {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: clamp(2rem, 4vw, 3.5rem);
+
+    background:
+        radial-gradient(ellipse at 95% 80%,
+            rgba(133, 91, 255, 0.28),
+            transparent 60%),
+        #111832;
+
+    border: 1px solid #51428d;
+    border-left: 5px solid #ffd334;
+    border-radius: 1.3rem;
+}
+
+.proposito-kicker {
+    color: #ad8aff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.entrada-proposito h3 {
+    margin: 1rem 0 0;
+    font-size: clamp(1.7rem, 3vw, 2.8rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+.entrada-proposito p {
+    color: #dce2f4;
+    line-height: 1.8;
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    padding-left: 1.5rem;
+    border-left: 2px solid #855bff;
+}
+
+@media (max-width: 48rem) {
+    .entrada-proposito {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .entrada-proposito p {
+        padding-left: 1rem;
+    }
+}
+
+/* ======================================
+   HOME — CTA FINAL
+   ====================================== */
+
+.entrada-chamada-final {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+
+    min-height: 11rem;
+    padding: 1.5rem 2rem;
+
+    background:
+        radial-gradient(circle at 15% 50%,
+            rgba(173, 138, 255, 0.18),
+            transparent 45%),
+        linear-gradient(110deg,
+            #241d4e,
+            #3e2893 55%,
+            #5930c6);
+
+    border: 1px solid #9e7bff;
+    border-bottom: 4px solid #ffd334;
+    border-radius: 1.3rem;
+    overflow: hidden;
+}
+
+/* Ilustração */
+
+.entrada-chamada-final>img {
+    width: 100%;
+    height: 9rem;
+    aspect-ratio: 1;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 1rem;
+}
+
+/* Textos */
+
+.chamada-final-conteudo {
+    min-width: 0;
+}
+
+.entrada-chamada-final h3 {
+    max-width: 32ch;
+    margin: 0 0 0.65rem;
+
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.chamada-final-conteudo p {
+    max-width: 42ch;
+    margin: 0;
+
+    color: #e6dfff;
+    line-height: 1.55;
+}
+
+/* Botão */
+
+.entrada-chamada-final .acao {
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Tablet */
+
+@media (max-width: 48rem) {
+    .entrada-chamada-final {
+        grid-template-columns: 6rem minmax(0, 1fr);
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    .entrada-chamada-final>img {
+        width: 6rem;
+        height: 6rem;
+    }
+
+    .entrada-chamada-final .acao {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+    }
+}
+
+/* Celular pequeno */
+
+@media (max-width: 33rem) {
+    .entrada-chamada-final {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+    }
+
+    .entrada-chamada-final h3 {
+        max-width: none;
+    }
+
+    .entrada-chamada-final .acao {
+        grid-column: 1;
+        width: 100%;
+        white-space: normal;
+    }
+}
+
+/* ======================================
+   HOME — RODAPÉ
+   ====================================== */
+
+.entrada-rodape {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.9fr;
+    align-items: start;
+    gap: 2rem;
+
+    margin-top: 0.5rem;
+    padding: 2rem 0 2.5rem;
+
+    border-top: 1px solid #404568;
+}
+
+/* Marca e slogan */
+
+.entrada-rodape>div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.entrada-rodape .marca-mutua {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.entrada-rodape>div p {
+    margin: 0;
+    color: #c2cae1;
+    font-size: 0.85rem;
+}
+
+/* Navegação */
+
+.entrada-rodape nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.2rem;
+    justify-content: center;
+    padding-top: 0.35rem;
+}
+
+.entrada-rodape nav a {
+    color: #dce2f4;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.entrada-rodape nav a:hover {
+    color: #ffd334;
+}
+
+.entrada-rodape nav a:focus-visible {
+    outline: 2px solid #ffd334;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* Informação institucional */
+
+.entrada-rodape>p {
+    max-width: 32ch;
+    justify-self: end;
+    margin: 0;
+
+    color: #aab4d1;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* Tablet */
+
+@media (max-width: 48rem) {
+    .entrada-rodape {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .entrada-rodape nav {
+        justify-content: flex-end;
+    }
+
+    .entrada-rodape>p {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}
+
+/* Celular */
+
+@media (max-width: 33rem) {
+    .entrada-rodape {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1.5rem 0 2rem;
+    }
+
+    .entrada-rodape nav {
+        justify-content: flex-start;
+    }
+
+    .entrada-rodape>p {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrada-rodape nav a {
+        transition: none;
+    }
+}
+
+/* HOME — ANIMAÇÃO DOS MARCADORES DA JORNADA */
+
+.entrada-marcos li>span {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Efeito somente em dispositivos com mouse */
+@media (hover: hover) and (pointer: fine) {
+
+    .entrada-marcos li:hover>span {
+        transform: translateY(-7px) rotate(-5deg) scale(1.08);
+
+        box-shadow:
+            0 9px 0 rgba(0, 0, 0, 0.3),
+            0 0 25px var(--cor-marco),
+            0 0 45px color-mix(in srgb,
+                var(--cor-marco) 50%,
+                transparent);
+    }
+
+    .entrada-marcos li:nth-child(even):hover>span {
+        transform: translateY(-7px) rotate(5deg) scale(1.08);
+    }
+}
+
+/* Respeitar preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    .entrada-marcos li>span {
+        transition: none;
+    }
+
+    .entrada-marcos li:hover>span {
+        transform: rotate(-5deg);
+    }
+
+    .entrada-marcos li:nth-child(even):hover>span {
+        transform: rotate(5deg);
+    }
+}
+
+/* ==========================================
+   HOME — EFEITO GLOW NOS BOTÕES DO HERO
+   ========================================== */
+
+/* Transição suave nos dois botões */
+.entrada-intro .etiquetas .acao {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+/* Efeitos apenas em dispositivos com mouse */
+@media (hover: hover) and (pointer: fine) {
+
+    /* Botão amarelo: Criar meu perfil */
+    .entrada-intro .etiquetas .acao:not(.secundaria):hover {
+        transform: translateY(-4px);
+        filter: brightness(1.08);
+
+        box-shadow:
+            0 7px 0 rgba(0, 0, 0, 0.3),
+            0 0 18px rgba(255, 211, 52, 0.55),
+            0 0 35px rgba(255, 211, 52, 0.25);
+    }
+
+    /* Botão azul: Explorar oportunidades */
+    .entrada-intro .etiquetas .acao.secundaria:hover {
+        transform: translateY(-4px);
+        filter: brightness(1.13);
+
+        box-shadow:
+            0 7px 0 rgba(0, 0, 0, 0.3),
+            0 0 18px rgba(70, 168, 255, 0.5),
+            0 0 35px rgba(70, 168, 255, 0.2);
+    }
+}
+
+/* Acessibilidade: destaque ao navegar pelo teclado */
+.entrada-intro .etiquetas .acao:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 4px;
+}
+
+/* Respeitar usuários que preferem menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    .entrada-intro .etiquetas .acao {
+        transition: none;
+    }
+}

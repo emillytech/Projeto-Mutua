@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { api, useAcao, useDados } from '../api'
+import Etiqueta from './Etiqueta'
 import MinhaJornada from './MinhaJornada'
 import { projetoVisitavel, estadosTarefa as estados, tarefasDe } from '../colaboracao'
 import { Feedback, Formulario } from './Acoes'
@@ -69,7 +70,7 @@ export default function TarefasProjeto({ projeto, usuario, criador, minha, equip
                     {opcoesEstado.map(([estado, rotulo]) => {
                         const grupo = tarefas.filter((tarefa) => tarefa.estado === estado)
                         return <section key={estado} aria-label={rotulo}>
-                            <h4>{rotulo}</h4>
+                            <h4><span aria-hidden="true" className="icone-coluna">{estado === 'A_FAZER' ? '○' : estado === 'EM_ANDAMENTO' ? '◐' : '✓'}</span> <Etiqueta estado={estado}>{rotulo}</Etiqueta> <span className="total-coluna" aria-label={grupo.length + ' tarefas'}>{grupo.length}</span></h4>
                             {grupo.length === 0 && <p>Nenhuma tarefa.</p>}
                             {grupo.map((tarefa) => {
                                 const responsavel = equipe.find((item) => item.id === tarefa.idResponsavel)
@@ -90,7 +91,7 @@ export default function TarefasProjeto({ projeto, usuario, criador, minha, equip
                                             <FormularioTarefa equipe={aceitos} tarefa={tarefa} acao={acao}
                                                 onSalvar={(dados) => salvar(tarefa, dados)} />
                                         </details>
-                                        <button disabled={acao.ocupado} onClick={() => remover(tarefa)}>Excluir tarefa</button>
+                                        <button className="acao-risco" disabled={acao.ocupado} onClick={() => remover(tarefa)}>Excluir tarefa</button>
                                     </>}
                                     {ativo && !criador && propria && <Formulario campos={[campoEstado]} acao={acao}
                                         valores={tarefa} botao="Atualizar estado"

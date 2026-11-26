@@ -1,5 +1,7 @@
-import { Link, Routes, Route } from 'react-router'
+import { Link, NavLink, Routes, Route } from 'react-router'
 import './App.css'
+import './IdentidadeIlustrada.css'
+import './ComposicoesMutua.css'
 import { useIdentidadeDemo } from './identidadeDemo'
 import SeletorUsuario from './components/SeletorUsuario'
 import Perfil from './pages/Perfil'
@@ -13,32 +15,80 @@ import ExperienceCard from './pages/ExperienceCard'
 import Experiencias from './pages/Experiencias'
 import Inicio from './pages/Inicio'
 import { Explorar, DetalheOportunidade, MinhasCandidaturas, GerenciarVagas } from './pages/Oportunidades'
-
+import { useState } from 'react'
 
 function App() {
   const identidade = useIdentidadeDemo()
   const { usuarioSelecionado, atualizarUsuario } = identidade
+  const [menuAberto, setMenuAberto] = useState(false)
 
   return (
     <div className="mutua-app">
+      <a className="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
       <header className="mutua-header">
-        <h1>Mútua</h1>
-        <p>Conecte talentos. Crie oportunidades.</p>
+        <div className="barra-mutua">
+          <h1><Link to="/" className="marca-mutua">Mútua</Link></h1>
 
-        <SeletorUsuario {...identidade} />
+          <nav
+            id="menu-principal"
+            className={`menu-principal ${menuAberto ? 'aberto' : ''}`}
+            aria-label="Menu principal"
+          >
+            <NavLink to="/" end onClick={() => setMenuAberto(false)}>
+              Início
+            </NavLink>
 
-        <nav aria-label="Menu principal">
-          <Link to="/">Início</Link>
-          <Link to="/explorar">Explorar</Link>
-          <Link to="/pessoas">Pessoas</Link>
-          <Link to="/projetos">Meus projetos</Link>
-          <Link to="/experiencias">Minhas experiências</Link>
-          <Link to="/perfil">Meu perfil</Link>
-        </nav>
+            <NavLink to="/explorar" onClick={() => setMenuAberto(false)}>
+              Explorar
+            </NavLink>
+
+            <NavLink to="/pessoas" onClick={() => setMenuAberto(false)}>
+              Pessoas
+            </NavLink>
+
+            <NavLink to="/projetos" onClick={() => setMenuAberto(false)}>
+              Meus projetos
+            </NavLink>
+
+            <NavLink to="/experiencias" onClick={() => setMenuAberto(false)}>
+              Minhas experiências
+            </NavLink>
+
+            <NavLink to="/perfil" onClick={() => setMenuAberto(false)}>
+              Meu perfil
+            </NavLink>
+          </nav>
+
+          <button
+            type="button"
+            className="menu-mobile"
+            aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={menuAberto}
+            aria-controls="menu-principal"
+            onClick={() => setMenuAberto((aberto) => !aberto)}
+          >
+            <span aria-hidden="true">
+              {menuAberto ? '✕' : '☰'}
+            </span>
+          </button>
+
+
+          {!identidade.restaurando && usuarioSelecionado === null && (
+            <Link
+              to="/perfil?cadastro=1"
+              className="acao cadastro-navbar"
+            >
+              Criar meu perfil
+            </Link>
+          )}
+
+          <SeletorUsuario {...identidade} />
+
+        </div>
       </header>
 
-      <main>
+      <main id="conteudo" tabIndex={-1}>
         {!identidade.restaurando && <Routes key={usuarioSelecionado ?? 'visitante'}>
 
           <Route
@@ -55,7 +105,7 @@ function App() {
             }
           />
 
-          <Route path="/explorar" element={<Explorar />} />
+          <Route path="/explorar" element={<Explorar usuario={usuarioSelecionado} />} />
           <Route path="/explorar/:id" element={<DetalheOportunidade usuario={usuarioSelecionado} />} />
           <Route path="/candidaturas" element={<MinhasCandidaturas usuario={usuarioSelecionado} />} />
           <Route path="/projetos/:id/vagas" element={<GerenciarVagas usuario={usuarioSelecionado} />} />

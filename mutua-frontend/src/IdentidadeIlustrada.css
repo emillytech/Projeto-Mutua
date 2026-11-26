@@ -1,0 +1,262 @@
+/* As cenas ficam em camadas decorativas. Todo o conteúdo permanece no DOM. */
+[data-cena], .inicio-painel .painel-boas-vindas {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(108deg, var(--fundo) 20%, #231354 62%, var(--roxo-profundo));
+    border: 1px solid var(--roxo);
+    box-shadow: 0 5px 0 #5635c959;
+}
+[data-cena]::after, [data-cena]::before, .inicio-painel .painel-boas-vindas::after { content: none; }
+.cena-mutua { display: block; object-fit: cover; }
+[data-cena] > .cena-mutua, .painel-boas-vindas > .cena-mutua {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 62%;
+    height: 100%;
+    object-position: center;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+[data-cena] .cabecalho-texto {
+    width: min(51%, 39rem);
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 8px var(--fundo);
+}
+[data-cena] .cabecalho-texto p { max-width: 34ch; }
+.cabecalho-area[data-cena] {
+    display: grid;
+    align-items: center;
+    min-height: clamp(10.25rem, 15vw, 14.25rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    border-inline-start: 5px solid var(--roxo-claro);
+}
+.cabecalho-area em { color: var(--amarelo); font-style: normal; }
+.cabecalho-texto > * + * { margin-block-start: .5rem; }
+.cabecalho-area[data-cena="comunidade"] { border-inline-start-color: var(--azul); }
+.cabecalho-area[data-cena="comunidade"] > .cena-mutua { object-position: 52% center; width: 66%; }
+.filtros-oportunidades {
+    margin-top: .95rem;
+    border: 1px solid var(--roxo-claro);
+    background: #131936;
+    box-shadow: 0 0 1.5rem #855bff25;
+}
+main .lista-oportunidades { grid-template-columns: repeat(auto-fill,minmax(min(100%,21rem),1fr)); }
+main .lista-oportunidades:has(> li:only-child) { grid-template-columns: minmax(0, 46rem); }
+.lista-oportunidades > li {
+    border: 1px solid var(--cabecalho-vaga);
+    border-radius: .9rem;
+    gap: .7rem;
+    background: linear-gradient(150deg,#252050,var(--superficie) 45%);
+}
+.lista-oportunidades .cabecalho-oportunidade {
+    margin: 0;
+    padding: 0 0 .65rem;
+    background: none;
+    min-height: auto;
+}
+.lista-oportunidades .miniatura-tema { margin-block-end: .15rem; }
+.miniatura-tema {
+    display: block;
+    width: 100%;
+    height: clamp(4.5rem, 8vw, 7rem);
+    object-fit: cover;
+    border-radius: .55rem;
+    border: 1px solid #ad8aff69;
+}
+.tema-conexoes {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 72% 70%, #5635c9 0, transparent 59%),
+        radial-gradient(circle at center, #c2cae16e 1px, transparent 2px) 0 0 / 14px 14px,
+        #111934;
+}
+.tema-conexoes::before {
+    content: "";
+    position: absolute;
+    inset: 18% 8%;
+    z-index: -1;
+    border: 2px solid var(--roxo-claro);
+    border-radius: 50%;
+    transform: rotate(-12deg);
+    box-shadow: 0 0 .8rem var(--roxo);
+}
+.tema-conexoes span {
+    width: clamp(.55rem, 1vw, 1rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--amarelo);
+    box-shadow: 0 0 .8rem var(--amarelo);
+}
+.tema-conexoes span:nth-child(2) { background: var(--azul); box-shadow: 0 0 .8rem var(--azul); transform: translateY(.7rem); }
+.tema-conexoes span:nth-child(3) { background: var(--laranja); box-shadow: 0 0 .8rem var(--laranja); transform: translateY(-.65rem); }
+.oportunidade-apresentacao .miniatura-tema { height: clamp(5rem, 14vw, 10rem); }
+.identidade-pessoa { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.identidade-pessoa > div { min-width: 0; }
+.identidade-pessoa .iniciais-pessoa { flex: 0 0 3.2rem; }
+.identidade-pessoa h3 { overflow-wrap: anywhere; }
+main ul.diretorio-pessoas { grid-template-columns: repeat(auto-fill,minmax(min(100%,23rem),1fr)); }
+.diretorio-pessoas > li {
+    --borda-pessoa: var(--roxo-claro);
+    border: 1px solid var(--borda-pessoa);
+    background: radial-gradient(ellipse at top right,#855bff36,transparent 65%), var(--superficie);
+    box-shadow: 0 .26rem 0 #080f22;
+}
+.diretorio-pessoas > li:nth-child(3n+2) { --borda-pessoa: var(--amarelo); }
+.diretorio-pessoas > li:nth-child(3n) { --borda-pessoa: var(--azul); }
+
+.inicio-painel .painel-boas-vindas {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr);
+    padding: clamp(1rem, 2.8vw, 2.2rem);
+    border-radius: 1rem;
+}
+.painel-boas-vindas > .cena-mutua { right: 24%; width: 47%; mask-image: linear-gradient(90deg,transparent,#000 27%,#000 85%,transparent); }
+.painel-boas-vindas .saudacao { text-shadow: 0 2px 10px var(--fundo), 0 0 24px var(--fundo); }
+.painel-boas-vindas .saudacao p { max-width: 32ch; }
+.painel-boas-vindas .numeros-painel p:nth-child(3) { background: var(--laranja); color: var(--tinta); }
+.painel-boas-vindas .numeros-painel p:nth-child(3) strong { color: inherit; }
+.painel-proximas { border: 1px solid var(--linha); border-radius: .8rem; background: linear-gradient(115deg,#22194d,var(--secundario)); }
+.atividade-painel > section { border-color: var(--roxo-claro); background: linear-gradient(150deg,#22204b,var(--superficie) 60%); }
+.atividade-painel > section:nth-child(2) { border-color: var(--azul); }
+.atividade-painel > section:nth-child(3) { border-color: var(--laranja); }
+.atividade-painel .lista-atividade > li { border-bottom-color: #ad8aff55; }
+
+.area-projetos .lista-projetos { grid-template-columns: minmax(0,1fr); }
+.area-projetos .lista-projetos .cartao-projeto {
+    grid-template-columns: minmax(8rem, 24%) minmax(0,1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--roxo);
+    border-left-width: 4px;
+    background: linear-gradient(115deg,#25174a,var(--superficie) 55%);
+}
+.area-projetos .lista-projetos [data-estado="EM_ANDAMENTO"] { border-color: var(--amarelo); }
+.area-projetos .lista-projetos [data-estado="CONCLUIDO"] { border-color: var(--azul); }
+.projeto-dados, .projeto-acao { display: grid; gap: .5rem; margin: 0; min-width: 0; }
+.projeto-acao { justify-items: start; }
+.projeto-capa { background: linear-gradient(115deg,#171f3c 30%, #4928a1); }
+.projeto-atalhos { border-color: var(--roxo); }
+.lista-participantes > article, .lista-participacoes > article { background: linear-gradient(150deg,#29204f,var(--superficie) 66%); }
+.quadro-tarefas > section { border-color: var(--cor-coluna); background: linear-gradient(165deg,#211a48,var(--secundario) 47%); }
+.quadro-tarefas > section:nth-child(2) { --cor-coluna: var(--laranja); }
+.projeto-entregas { border-top-color: var(--amarelo); }
+.registros-candidatura > li, .lista-vagas-admin > li { background: linear-gradient(144deg,#28204e,var(--superficie) 40%); }
+
+.percurso-jornada {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 7rem;
+    overflow: hidden;
+    border-radius: .6rem;
+    padding: 1rem;
+    background: radial-gradient(ellipse at 20% 100%,var(--roxo-profundo),transparent 70%), #1b1741;
+    border: 1px solid var(--roxo-claro);
+}
+.percurso-jornada > .cena-mutua { position: absolute; z-index: -1; inset: auto auto 0 0; width: 7rem; mask-image: linear-gradient(90deg,#000 60%,transparent); }
+.percurso-jornada .linha-jornada { margin: 0 0 0 5.5rem; }
+.percurso-jornada .linha-jornada li:not(:last-child)::after { background: var(--amarelo); box-shadow: 0 0 .45rem var(--amarelo); }
+.percurso-jornada .linha-jornada li[data-marco]::before { border: 2px solid var(--fundo); }
+
+.area-perfil .perfil-destaque, .perfil-profissional .perfil-destaque {
+    background: radial-gradient(ellipse at 94% 108%,#855bff 0,transparent 47%), linear-gradient(125deg,#141c39,#251c52);
+    border-block-end-color: var(--roxo-claro);
+}
+.perfil-identidade { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.perfil-identidade .iniciais-pessoa { width: 3.75rem; border-radius: 50%; box-shadow: 0 0 0 3px #855bff85; }
+.perfil-dados > .painel:nth-child(2n), .perfil-profissional .grade-paineis > .painel:nth-child(2n) { border-top-color: var(--azul); }
+.perfil-dados > .painel:not(:nth-child(2n)), .perfil-profissional .grade-paineis > .painel:not(:nth-child(2n)) { border-top-color: var(--laranja); }
+.area-experiencias .portfolio-grupo:not(.sem-entregas) > ul > li { background: linear-gradient(153deg,#30255c,var(--superficie) 58%); border: 1px solid var(--roxo-claro); }
+.area-experiencias .portfolio-grupo.sem-entregas > ul > li { box-shadow: none; background: var(--secundario); }
+.card-cabecalho[data-cena] {
+    display: grid;
+    align-items: center;
+    min-height: clamp(11rem, 16vw, 15rem);
+    border-block-end: 4px solid var(--amarelo);
+}
+.card-cabecalho[data-cena] > .cena-mutua { width: 55%; object-position: left center; }
+.card-cabecalho[data-cena] .cabecalho-texto { width: 52%; }
+.card-corpo .card-metadados { background: linear-gradient(145deg,#221940,var(--superficie)); }
+.entregas-card .entrega-card { background: linear-gradient(120deg,#25204a,var(--superficie) 56%); }
+.entrega-documentacao { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; margin-top: 1rem; }
+.entrega-documentacao > section { min-width: 0; background: var(--secundario); border-radius: .5rem; padding: .75rem; overflow-wrap: anywhere; }
+
+@media (min-width: 64rem) {
+    .percurso-jornada .linha-jornada li { padding-block-start: 2.1rem; }
+}
+@media (max-width: 62rem) {
+    .painel-boas-vindas > .cena-mutua { right: 27%; width: 49%; }
+}
+@media (max-width: 48rem) {
+    [data-cena] > .cena-mutua, .painel-boas-vindas > .cena-mutua {
+        position: static;
+        width: 100%;
+        height: auto;
+        max-height: 11rem;
+        mask-image: linear-gradient(180deg,transparent,#000 20%);
+        border-radius: 0 0 .65rem .65rem;
+    }
+    .cabecalho-area[data-cena], .card-cabecalho[data-cena] { min-height: 0; gap: .5rem; padding: .9rem; }
+    [data-cena] .cabecalho-texto, .card-cabecalho[data-cena] .cabecalho-texto,
+    .cabecalho-area[data-cena="comunidade"] > .cena-mutua, .card-cabecalho[data-cena] > .cena-mutua { width: 100%; }
+    .inicio-painel .painel-boas-vindas { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+    .inicio-painel .numeros-painel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .painel-boas-vindas .numeros-painel p { min-height: 0; }
+    .area-projetos .lista-projetos .cartao-projeto { grid-template-columns: minmax(0,1fr); }
+    .projeto-acao { display: flex; flex-wrap: wrap; align-items: center; }
+    .percurso-jornada .linha-jornada { margin: 0 0 0 1.7rem; }
+    .percurso-jornada > .cena-mutua { width: 3rem; }
+    .entrega-documentacao { grid-template-columns: minmax(0,1fr); }
+}
+
+.projeto-capa { grid-template-columns: minmax(0,1fr) minmax(8rem,27%); align-items: center; gap: 1rem; }
+.projeto-capa::after { content: none; }
+.projeto-capa .projeto-identidade > * + * { margin-top: .5rem; }
+.projeto-capa .miniatura-tema { height: clamp(5rem,15vw,11rem); }
+.registro-entrega { padding-block: .95rem; border-top: 1px solid var(--roxo); }
+.registro-entrega > a { display: inline-block; margin-block-end: .6rem; }
+.area-entregas .cartao-projeto, .projeto-entregas .cartao-projeto {
+    background: linear-gradient(145deg,#29204f,var(--superficie) 60%);
+    border-top-color: var(--laranja);
+}
+@media (max-width: 48rem) {
+    .projeto-capa { grid-template-columns: minmax(0,1fr); }
+}
+
+.cabecalho-area[data-cena="descoberta"] .cena-mutua {
+    width: 58%;
+    mask-image: linear-gradient(90deg,transparent,#000 17%);
+}
+.cabecalho-area[data-cena="descoberta"] h2 { font-size: clamp(1.75rem,3.25vw,3rem); }
+.area-projetos > .cabecalho-area {
+    min-height: clamp(7.5rem,11vw,10rem);
+    background: radial-gradient(ellipse at 92% 68%,#5635c9,transparent 48%),linear-gradient(115deg,var(--secundario),#211747);
+    border-inline-start-color: var(--amarelo);
+}
+.area-experiencias > .cabecalho-area {
+    min-height: clamp(7.5rem,11vw,10rem);
+    background: radial-gradient(ellipse at 96% 100%,#853da4,transparent 55%),linear-gradient(115deg,var(--secundario),#1c1650);
+    border-inline-start-color: var(--laranja);
+}
+.area-perfil > .cabecalho-area {
+    padding: .75rem 0 .5rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    min-height: 0;
+}
+.area-perfil > .cabecalho-area::before, .area-perfil > .cabecalho-area::after { content: none; }
+.cabecalho-texto > * { max-width: 100%; }
+@media (max-width: 48rem) {
+    .cabecalho-area[data-cena="descoberta"] .cena-mutua { width: 100%; mask-image: linear-gradient(180deg,transparent,#000 17%); }
+}
+
+@media (max-width: 30rem) {
+    .filtros-oportunidades > label:last-child { grid-column: 1 / -1; }
+}

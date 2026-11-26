@@ -1,3 +1,4 @@
+import Etiqueta from './Etiqueta'
 import { api } from '../api'
 import { Formulario } from './Acoes'
 import { validacoesAtuais } from '../validacoes'
@@ -66,7 +67,9 @@ export default function Contribuicao({ item, autor, projeto, usuario, evidencias
         <p>Autor: {nome(autor.idUsuario)} · Revisão {item.revisao}</p>
         <p>{item.descricao}</p>
         {item.tecnologias && <p>Tecnologias: {item.tecnologias}</p>}
-        <p>Estado: {submetida ? (atuais.length ? 'Validada' : 'Pendente de validação') : 'Rascunho'}</p>
+        <p>Estado: <Etiqueta tom={submetida ? (atuais.length ? 'positivo' : 'pendente') : 'neutro'}>
+            {submetida ? (atuais.length ? 'Validada' : 'Pendente de validação') : 'Rascunho'}
+        </Etiqueta></p>
         {podeEditar && <details>
             <summary>Editar contribuição</summary>
             {submetida && <p>Salvar o conteúdo inicia uma revisão e as confirmações anteriores ficam no histórico.</p>}

@@ -2,7 +2,7 @@ export function Feedback({ acao }) {
     return <>
         {acao.ocupado && <p role="status">Salvando...</p>}
         {acao.erro && <p role="alert">{acao.erro}</p>}
-        {acao.mensagem && <p role="status">{acao.mensagem}</p>}
+        {acao.mensagem && <p role="status" className="aviso-sucesso">{acao.mensagem}</p>}
     </>
 }
 
