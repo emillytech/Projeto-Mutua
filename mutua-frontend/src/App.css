@@ -1564,12 +1564,118 @@ button:not(:disabled):hover,
     background: linear-gradient(110deg, var(--secundario) 30%, var(--roxo-profundo));
 }
 
+.painel-boas-vindas .saudacao {
+    min-width: 0;
+    max-width: 28rem;
+    position: relative;
+    z-index: 2;
+}
+
+.painel-boas-vindas .saudacao h2 {
+    margin: 0 0 0.85rem;
+
+    /* Espaço suficiente para nomes maiores */
+    max-width: min(100%, 21rem);
+
+    font-size: clamp(1.8rem, 2.8vw, 2.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+
+    /* Quebra apenas entre palavras */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+}
+
+.painel-boas-vindas .saudacao h2 em {
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+}
+
+.painel-boas-vindas .saudacao p {
+    max-width: 26ch;
+}
+
 .painel-boas-vindas .numeros-painel {
     gap: .9rem;
 }
 
+
+/* Indicadores do Dashboard */
+
 .painel-boas-vindas .numeros-painel p {
     min-height: 6.35rem;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+/* Brilho correspondente à cor de cada indicador */
+
+.painel-boas-vindas .numeros-painel p:nth-child(1) {
+    --brilho-metrica: #ad8aff;
+}
+
+.painel-boas-vindas .numeros-painel p:nth-child(2) {
+    --brilho-metrica: #ffd334;
+}
+
+.painel-boas-vindas .numeros-painel p:nth-child(3) {
+    --brilho-metrica: #ff8a32;
+}
+
+.painel-boas-vindas .numeros-painel p:nth-child(4) {
+    --brilho-metrica: #46a8ff;
+}
+
+/* Interação ao passar o mouse */
+
+@media (hover: hover) and (pointer: fine) {
+    .painel-boas-vindas .numeros-painel p:hover {
+        transform: translateY(-5px);
+        filter: brightness(1.06);
+
+        box-shadow:
+            3px 7px 0 var(--tinta),
+            0 0 20px color-mix(in srgb,
+                var(--brilho-metrica) 45%,
+                transparent);
+    }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+    .painel-boas-vindas .numeros-painel p {
+        transition: none;
+    }
+
+    .painel-boas-vindas .numeros-painel p:hover {
+        position: relative;
+        z-index: 2;
+
+        /* Elevação e brilho do cartão */
+        transform: translateY(-7px) scale(1.035);
+        filter: brightness(1.1);
+
+        /* Sombra e efeito neon */
+        box-shadow:
+            0 9px 0 rgba(0, 0, 0, 0.35),
+
+            0 0 0 2px var(--brilho-metrica),
+
+            0 0 18px 5px color-mix(in srgb,
+                var(--brilho-metrica) 80%,
+                transparent),
+
+            0 0 38px 9px color-mix(in srgb,
+                var(--brilho-metrica) 45%,
+                transparent);
+    }
 }
 
 .painel-proximas {
@@ -2034,5 +2140,1251 @@ main ul.lista-vagas-admin:has(> li:only-child) {
     .barra-mutua>nav.menu-principal,
     .barra-mutua:not(:has(.cadastro-navbar))>nav.menu-principal {
         grid-row: 4;
+    }
+}
+
+
+/* ==========================================
+   DASHBOARD — CENTRO DE ATIVIDADES
+   ========================================== */
+
+.inicio-painel .painel-acoes-v2 {
+    display: grid;
+    gap: 1.4rem;
+    padding: 1.5rem;
+
+    background: linear-gradient(135deg, #171b3a, #10172e);
+    border: 1px solid #51428d;
+    border-radius: 1.2rem;
+}
+
+/* Cabeçalho */
+
+.painel-acoes-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.painel-acoes-kicker {
+    color: #ad8aff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.painel-acoes-topo h3 {
+    margin: 0.4rem 0;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+}
+
+.painel-acoes-topo p {
+    margin: 0;
+    color: #c2cae1;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.painel-acoes-simbolo {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    border-radius: 0.9rem;
+    background: #ffd334;
+    color: #0b1025;
+    font-size: 1.6rem;
+}
+
+/* Duas áreas de conteúdo */
+
+.painel-acoes-conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.painel-acompanhamento,
+.painel-acessos {
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: 1rem;
+}
+
+.painel-acompanhamento {
+    background: #25203f;
+    border: 1px solid #ffd334;
+}
+
+.painel-acessos {
+    background: #1b2547;
+    border: 1px solid #455583;
+}
+
+.painel-acompanhamento h4,
+.painel-acessos h4 {
+    margin: 0 0 1rem;
+    color: #ffffff;
+    font-size: 1.2rem;
+}
+
+/* Pendências */
+
+.painel-pendencias-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.painel-pendencia-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    padding: 1rem;
+    border: 1px solid #8260ba;
+    border-radius: 0.8rem;
+
+    background: #352654;
+    text-decoration: none;
+}
+
+.painel-pendencia-info {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 1rem;
+}
+
+.inicio-painel .painel-acoes-v2 .painel-pendencia-info strong {
+    color: #ffffff;
+}
+
+.painel-pendencia-info small {
+    color: #c2cae1;
+    font-size: 0.9rem;
+}
+
+.inicio-painel .painel-acoes-v2 .painel-pendencia-acao {
+    color: #ffd334;
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.painel-sem-pendencias {
+    color: #dce2f4;
+    padding: 1rem;
+}
+
+/* Acessos rápidos */
+
+.painel-acessos nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+@media (max-width: 64rem) {
+    .painel-acessos nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 38rem) {
+    .painel-acessos nav {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+.inicio-painel .painel-acoes-v2 .painel-atalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.8rem;
+
+    min-width: 0;
+    min-height: 5rem;
+    padding: 1rem;
+
+    background: linear-gradient(135deg, #2c3760, #202a4d);
+    border: 1px solid #536794;
+    border-radius: 0.85rem;
+
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Explorar oportunidades ocupa a linha inteira */
+
+.inicio-painel .painel-acessos .painel-atalho:last-child {
+    grid-column: 1 / -1;
+    min-height: 3.5rem;
+    align-items: center;
+
+    background: linear-gradient(110deg, #39246c, #4530a0);
+    border-color: #ad8aff;
+    color: #ffffff;
+}
+
+/* Movimento suave */
+
+@media (hover: hover) and (pointer: fine) {
+    .inicio-painel .painel-acessos .painel-atalho:hover {
+        transform: translateY(-3px);
+        border-color: #ad8aff;
+        box-shadow: 0 0 18px rgba(173, 138, 255, 0.35);
+    }
+}
+
+/* Uma coluna no celular */
+
+@media (max-width: 38rem) {
+    .inicio-painel .painel-acessos nav {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-painel .painel-acessos .painel-atalho {
+        transition: none;
+    }
+
+    .inicio-painel .painel-acessos .painel-atalho:hover {
+        transform: none;
+    }
+}
+
+/* Interações */
+
+@media (hover: hover) and (pointer: fine) {
+    .painel-pendencia-link:hover {
+        border-color: #ffd334;
+        box-shadow: 0 0 18px rgba(255, 211, 52, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .painel-atalho:hover {
+        background: #344775;
+        border-color: #ad8aff;
+    }
+}
+
+.painel-pendencia-link,
+.painel-atalho {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.painel-acoes-v2 a:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 48rem) {
+    .painel-acoes-conteudo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 33rem) {
+    .inicio-painel .painel-acoes-v2 {
+        padding: 1rem;
+    }
+
+    .painel-acompanhamento,
+    .painel-acessos {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .painel-pendencia-link,
+    .painel-atalho {
+        transition: none;
+    }
+
+    .painel-pendencia-link:hover {
+        transform: none;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .inicio-painel .acao-prioritaria a:hover {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 5px 0 rgba(0, 0, 0, 0.3),
+            0 0 20px rgba(255, 211, 52, 0.35);
+    }
+}
+
+/* Atalhos secundários */
+
+.inicio-painel .atalhos-atividade {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    padding-top: 1rem;
+    border-top: 1px solid #404568;
+}
+
+.inicio-painel .atalhos-atividade a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 0.85rem;
+
+    background: #202b4c;
+    border: 1px solid #4a5680;
+    border-radius: 0.6rem;
+
+    color: #dce2f4;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.inicio-painel .atalhos-atividade a:hover {
+    background: #303b67;
+    color: #ffffff;
+}
+
+.inicio-painel .painel-proximas a:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-painel .acao-prioritaria a {
+        transition: none;
+    }
+
+    .inicio-painel .acao-prioritaria a:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 33rem) {
+    .inicio-painel .painel-proximas {
+        padding: 1rem;
+    }
+
+    .inicio-painel .acoes-painel,
+    .inicio-painel .atalhos-atividade {
+        flex-direction: column;
+    }
+
+    .inicio-painel .acoes-painel a,
+    .inicio-painel .atalhos-atividade a {
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   DASHBOARD — SEUS PROJETOS
+   ========================================== */
+
+/* Organização dos três painéis inferiores */
+
+/* Grade inferior do Dashboard */
+
+.inicio-painel .grade-paineis.atividade-painel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+    width: 100%;
+}
+
+/* Projetos ocupam as duas colunas */
+
+.inicio-painel .grade-paineis.atividade-painel>.painel-projetos-v2 {
+    grid-column: 1 / -1;
+}
+
+/* Decisões e tarefas ocupam uma coluna cada */
+
+.inicio-painel .grade-paineis.atividade-painel>.painel:not(.painel-projetos-v2) {
+    grid-column: auto;
+    min-width: 0;
+    width: 100%;
+}
+
+/* Projetos ocupam toda a primeira linha */
+
+.inicio-painel .painel-projetos-v2 {
+    grid-column: 1 / -1;
+    min-width: 0;
+
+    padding: 1.5rem;
+    border: 1px solid #a78bfa;
+    border-radius: 1.2rem;
+
+    background: linear-gradient(135deg,
+            #1c2345,
+            #17182f);
+}
+
+/* Cabeçalho */
+
+.painel-projetos-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+}
+
+.painel-projetos-kicker {
+    color: #ad8aff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.painel-projetos-topo h3 {
+    margin: 0.4rem 0;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    color: #ffffff;
+}
+
+.painel-projetos-topo p {
+    margin: 0;
+    font-size: 1rem;
+    color: #c2cae1;
+}
+
+/* Link para todos os projetos */
+
+.inicio-painel .projetos-ver-todos {
+    padding: 0.75rem 1rem;
+
+    background: #ffd334;
+    border-radius: 0.7rem;
+
+    color: #080f22;
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+/* Grade dos projetos */
+
+.projetos-resumo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Cada projeto */
+
+.inicio-painel .projetos-resumo-grid li {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    padding: 1.4rem;
+    border: 1px solid #8469c4;
+    border-radius: 1rem;
+
+    background: linear-gradient(135deg,
+            #302553,
+            #1b2547);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.projetos-resumo-grid h4 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    color: #ffffff;
+    overflow-wrap: break-word;
+}
+
+/* Etiquetas de status e papel */
+
+.projeto-resumo-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.projeto-status,
+.projeto-papel {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.projeto-status {
+    background: #a5f3c4;
+    color: #09291b;
+}
+
+.projeto-papel {
+    background: #ad8aff;
+    color: #140b2d;
+}
+
+/* Links dos projetos */
+
+.projeto-resumo-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: auto;
+}
+
+.inicio-painel .projeto-resumo-acoes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.65rem 0.9rem;
+
+    border-radius: 0.65rem;
+    border: 1px solid #67568f;
+
+    background: #263458;
+    color: #ffffff;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.inicio-painel .projeto-resumo-acoes a:first-child {
+    background: #ffd334;
+    color: #080f22;
+    border-color: #ffd334;
+}
+
+/* Interatividade */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .inicio-painel .projetos-resumo-grid li:hover {
+        transform: translateY(-5px);
+
+        box-shadow:
+            0 8px 0 rgba(0, 0, 0, 0.3),
+            0 0 22px rgba(173, 138, 255, 0.3);
+    }
+
+    .inicio-painel .projeto-resumo-acoes a:hover,
+    .inicio-painel .projetos-ver-todos:hover {
+        filter: brightness(1.12);
+    }
+}
+
+/* Acessibilidade */
+
+.inicio-painel .painel-projetos-v2 a:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 48rem) {
+
+    .inicio-painel .grade-paineis.atividade-painel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inicio-painel .painel-projetos-v2 {
+        grid-column: auto;
+    }
+
+    .projetos-resumo-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 33rem) {
+
+    .inicio-painel .painel-projetos-v2 {
+        padding: 1rem;
+    }
+
+    .inicio-painel .projetos-resumo-grid li {
+        padding: 1rem;
+    }
+
+    .projeto-resumo-acoes {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .inicio-painel .projetos-resumo-grid li {
+        transition: none;
+    }
+
+    .inicio-painel .projetos-resumo-grid li:hover {
+        transform: none;
+    }
+}
+
+/* ==========================================
+   DASHBOARD — DECISÕES RECEBIDAS
+   ========================================== */
+
+.inicio-painel .decisoes-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Ícone azul */
+
+.inicio-painel .decisoes-icone {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 3rem;
+    height: 3rem;
+
+    background: #46a8ff;
+    color: #080f22;
+    border-radius: 0.8rem;
+
+    font-size: 1.5rem;
+    box-shadow: 0 0 15px rgba(70, 168, 255, 0.3);
+}
+
+/* Título e descrição */
+
+.inicio-painel .decisoes-titulos {
+    flex: 1;
+    min-width: 0;
+}
+
+.inicio-painel .decisoes-titulos h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.3rem;
+    line-height: 1.2;
+}
+
+.inicio-painel .decisoes-titulos p {
+    margin: 0.4rem 0 0;
+    color: #c2cae1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Contador de decisões */
+
+.inicio-painel .decisoes-contador {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.3rem;
+
+    background: #263458;
+    color: #46a8ff;
+    border: 1px solid #46a8ff;
+    border-radius: 0.7rem;
+
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+/* Ajuste para celular */
+
+@media (max-width: 33rem) {
+    .inicio-painel .decisoes-cabecalho {
+        gap: 0.7rem;
+    }
+
+    .inicio-painel .decisoes-titulos h3 {
+        font-size: 1.1rem;
+    }
+}
+
+/* Lista de decisões */
+
+.inicio-painel .painel-decisoes-v2 .lista-atividade {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    margin: 0 0 1rem;
+    list-style: none;
+}
+
+/* Cartão individual */
+
+.inicio-painel .painel-decisoes-v2 .decisao-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    padding: 1rem;
+    background: #263458;
+    border: 1px solid #455583;
+    border-radius: 0.8rem;
+}
+
+/* Nome do projeto e função */
+
+.inicio-painel .decisao-informacoes {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.inicio-painel .decisao-informacoes strong {
+    color: #ffffff;
+    font-size: 1rem;
+}
+
+.inicio-painel .decisao-informacoes span {
+    color: #c2cae1;
+    font-size: 0.9rem;
+}
+
+/* Etiqueta de situação */
+
+.inicio-painel .decisao-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+
+    border-radius: 999px;
+    background: #ad8aff;
+    color: #140b2d;
+
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+/* Candidatura aceita */
+
+.inicio-painel .decisao-status[data-status="ACEITA"] {
+    background: #a5f3c4;
+    color: #09291b;
+}
+
+/* Candidatura recusada */
+
+.inicio-painel .decisao-status[data-status="RECUSADA"] {
+    background: #ffb3ae;
+    color: #541b19;
+}
+
+/* Ajuste mobile */
+
+@media (max-width: 33rem) {
+    .inicio-painel .painel-decisoes-v2 .decisao-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* ==========================================
+   DASHBOARD — TAREFAS ATRIBUÍDAS
+   ========================================== */
+
+/* Organização da lista */
+.inicio-painel #tarefas-painel .tarefas-resumo-lista {
+    display: grid;
+    gap: 0.8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Cada tarefa */
+.inicio-painel #tarefas-painel .tarefa-resumo-item {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+
+    padding: 1.1rem;
+    background: #263458;
+    border: 1px solid #ff8a32;
+    border-radius: 0.85rem;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Título à esquerda, situação à direita */
+
+.inicio-painel #tarefas-painel .tarefa-resumo-item strong {
+    grid-column: 1;
+}
+
+.inicio-painel #tarefas-painel .tarefa-resumo-status {
+    grid-column: 2;
+}
+
+/* Link na linha inferior */
+
+.inicio-painel #tarefas-painel .tarefa-resumo-item a {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+/* Título da tarefa */
+.inicio-painel .tarefa-resumo-item strong {
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Etiquetas de situação */
+.inicio-painel .tarefa-resumo-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+
+    font-size: 0.85rem;
+    font-weight: 800;
+
+    background: #ad8aff;
+    color: #140b2d;
+}
+
+/* A fazer — roxo */
+.inicio-painel .tarefa-resumo-status[data-status="A_FAZER"] {
+    background: #ad8aff;
+    color: #140b2d;
+}
+
+/* Em andamento — laranja */
+.inicio-painel .tarefa-resumo-status[data-status="EM_ANDAMENTO"] {
+    background: #ff8a32;
+    color: #251204;
+}
+
+/* Concluída — verde */
+.inicio-painel .tarefa-resumo-status[data-status="CONCLUIDA"] {
+    background: #a5f3c4;
+    color: #09291b;
+}
+
+/* Link do projeto */
+.inicio-painel .tarefa-resumo-item a {
+    color: #83c6ff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.inicio-painel .tarefa-resumo-item a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Contador de tarefas */
+.inicio-painel #tarefas-painel .total-tarefas {
+    margin: 0 0 1rem;
+    color: #c2cae1;
+    font-size: 0.95rem;
+}
+
+.inicio-painel #tarefas-painel .total-tarefas strong {
+    color: #ffd334;
+    font-size: 1.3rem;
+}
+
+/* Animação suave */
+@media (hover: hover) and (pointer: fine) {
+    .inicio-painel #tarefas-painel .tarefa-resumo-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 18px rgba(255, 138, 50, 0.25);
+    }
+}
+
+/* Acessibilidade */
+.inicio-painel #tarefas-painel a:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-painel #tarefas-painel .tarefa-resumo-item {
+        transition: none;
+    }
+
+    .inicio-painel #tarefas-painel .tarefa-resumo-item:hover {
+        transform: none;
+    }
+}
+
+/* ==========================================
+   DASHBOARD — ACABAMENTO DOS CARTÕES
+   ========================================== */
+
+/* Cabeçalho das tarefas */
+
+.inicio-painel #tarefas-painel .tarefas-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.inicio-painel #tarefas-painel .tarefas-icone {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 3rem;
+    height: 3rem;
+
+    background: #ff8a32;
+    color: #251204;
+    border-radius: 0.8rem;
+
+    font-size: 1.6rem;
+    font-weight: 800;
+
+    box-shadow: 0 0 16px rgba(255, 138, 50, 0.35);
+}
+
+.inicio-painel #tarefas-painel .tarefas-titulos {
+    min-width: 0;
+}
+
+.inicio-painel #tarefas-painel .tarefas-titulos h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.3rem;
+}
+
+.inicio-painel #tarefas-painel .tarefas-titulos p {
+    margin: 0.4rem 0 0;
+    color: #c2cae1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Links secundários dos dois cartões */
+
+.inicio-painel .painel-decisoes-v2 .decisoes-ver-link,
+.inicio-painel #tarefas-painel .tarefa-resumo-item a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0.4rem;
+    padding: 0.65rem 0.9rem;
+
+    background: #263458;
+    border: 1px solid #6276a4;
+    border-radius: 0.65rem;
+
+    color: #c7e5ff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Efeito ao passar o mouse */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .inicio-painel .painel-decisoes-v2 .decisoes-ver-link:hover,
+    .inicio-painel #tarefas-painel .tarefa-resumo-item a:hover {
+        transform: translateY(-2px);
+        border-color: #83c6ff;
+        color: #ffffff;
+        box-shadow: 0 0 15px rgba(70, 168, 255, 0.3);
+        text-decoration: none;
+    }
+}
+
+/* Navegação por teclado */
+
+.inicio-painel .decisoes-ver-link:focus-visible,
+.inicio-painel #tarefas-painel .tarefa-resumo-item a:focus-visible {
+    outline: 3px solid #ffd334;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .inicio-painel .decisoes-ver-link,
+    .inicio-painel #tarefas-painel .tarefa-resumo-item a {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   DASHBOARD — ALINHAMENTO FINAL DAS TAREFAS
+   ========================================== */
+
+/* Permite posicionar o contador no cabeçalho */
+.inicio-painel #tarefas-painel {
+    position: relative;
+}
+
+/* Reserva espaço para o contador */
+.inicio-painel #tarefas-painel .tarefas-cabecalho {
+    padding-right: 3.5rem;
+}
+
+/* Contador no canto superior direito */
+.inicio-painel #tarefas-painel .tarefas-contador {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.3rem;
+
+    display: grid;
+    place-items: center;
+
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.3rem;
+
+    background: #38283a;
+    border: 1px solid #ff8a32;
+    border-radius: 0.7rem;
+
+    color: #ff8a32;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+/* Mesma distribuição interna do cartão de decisões */
+.inicio-painel #tarefas-painel .tarefa-resumo-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1rem;
+}
+
+/* Título e projeto agrupados à esquerda */
+.inicio-painel #tarefas-painel .tarefa-resumo-informacoes {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+/* Situação alinhada à direita */
+.inicio-painel #tarefas-painel .tarefa-resumo-status {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+}
+
+/* Link logo abaixo do título */
+.inicio-painel #tarefas-painel .tarefa-resumo-informacoes a {
+    justify-self: start;
+}
+
+/* DASHBOARD — ALINHAMENTO DAS AÇÕES INFERIORES */
+
+/* A tarefa passa a ter conteúdo e link separados */
+.inicio-painel #tarefas-painel .tarefa-resumo-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* O cartão interno mantém o visual laranja */
+.inicio-painel #tarefas-painel .tarefa-resumo-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1rem;
+
+    min-height: 4.8rem;
+    padding: 1rem;
+
+    background: #263458;
+    border: 1px solid #ff8a32;
+    border-radius: 0.85rem;
+}
+
+/* Mantém a etiqueta à direita */
+.inicio-painel #tarefas-painel .tarefa-resumo-corpo .tarefa-resumo-status {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Mesma altura mínima do cartão de decisões */
+.inicio-painel .painel-decisoes-v2 .decisao-item {
+    min-height: 4.8rem;
+}
+
+/* Link abaixo da tarefa */
+.inicio-painel #tarefas-painel .tarefa-resumo-atalho {
+    margin-top: 0;
+}
+
+/* O brilho continua no cartão interno */
+@media (hover: hover) and (pointer: fine) {
+    .inicio-painel #tarefas-painel .tarefa-resumo-item:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .inicio-painel #tarefas-painel .tarefa-resumo-corpo:hover {
+        box-shadow: 0 0 18px rgba(255, 138, 50, 0.25);
+    }
+}
+
+/* ==========================================
+   DASHBOARD — ACESSOS RÁPIDOS ILUSTRADOS
+   ========================================== */
+
+/* Organização dos quatro cartões */
+
+.inicio-painel .painel-acessos nav .painel-atalho:not(:last-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+
+    min-height: 7.5rem;
+    padding: 1rem;
+    gap: 0.85rem;
+    text-align: left;
+}
+
+/* Ícone à esquerda e número à direita */
+
+.inicio-painel .atalho-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.75rem;
+}
+
+/* Ícones */
+
+.inicio-painel .atalho-icone {
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* Números em destaque */
+
+.inicio-painel .atalho-quantidade {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* Nome do atalho */
+
+.inicio-painel .atalho-titulo {
+    display: block;
+    align-self: end;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #ffffff;
+    overflow-wrap: break-word;
+}
+
+/* Cores individuais */
+
+.inicio-painel .painel-atalho:nth-child(1) {
+    --cor-atalho: #ad8aff;
+}
+
+.inicio-painel .painel-atalho:nth-child(2) {
+    --cor-atalho: #ff8a32;
+}
+
+.inicio-painel .painel-atalho:nth-child(3) {
+    --cor-atalho: #46a8ff;
+}
+
+.inicio-painel .painel-atalho:nth-child(4) {
+    --cor-atalho: #a5f3c4;
+}
+
+.inicio-painel .atalho-icone,
+.inicio-painel .atalho-quantidade {
+    color: var(--cor-atalho, #ad8aff);
+}
+
+/* Destaque ao passar o mouse */
+
+@media (hover: hover) and (pointer: fine) {
+    .inicio-painel .painel-acessos .painel-atalho:not(:last-child):hover {
+        transform: translateY(-4px);
+        border-color: var(--cor-atalho);
+
+        box-shadow: 0 0 20px color-mix(in srgb,
+                var(--cor-atalho) 35%,
+                transparent);
+    }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-painel .painel-acessos .painel-atalho:not(:last-child):hover {
+        transform: none;
     }
 }

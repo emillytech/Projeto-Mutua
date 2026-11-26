@@ -2,8 +2,10 @@ import { CenaMutua } from '../components/ArteMutua'
 import { Link } from 'react-router'
 import EntradaMutua from '../components/EntradaMutua'
 import { useDados } from '../api'
-import { aguardaConfirmacao, candidaturasDe, documentadas, estadosCandidatura,
-    estadosTarefa, projetoVisitavel, tarefasDe } from '../colaboracao'
+import {
+    aguardaConfirmacao, candidaturasDe, documentadas, estadosCandidatura,
+    estadosTarefa, projetoVisitavel, tarefasDe
+} from '../colaboracao'
 
 export default function Inicio({ usuarioSelecionado }) {
     return usuarioSelecionado === null ? <EntradaMutua /> : <Painel usuario={usuarioSelecionado} />
@@ -72,42 +74,253 @@ function Painel({ usuario }) {
                 <p>Experiências documentadas: <strong>{experiencias.size}</strong></p>
             </div>
         </header>
-        <section className="painel-proximas">
-            <h3>Próximas ações</h3>
-            <ul className="acoes-painel">
-                {prioridades.map(({ destino, titulo, quantidade }) => <li key={titulo} className="acao-prioritaria">
-                    <Link to={destino}>{titulo} ({quantidade})</Link>
-                </li>)}
-                {prioridades.length === 0 && <li>Nenhuma pendência no momento.</li>}
-            </ul>
-            <nav className="atalhos-atividade" aria-label="Atalhos do painel">
-                {atalhos.map(({ destino, titulo, quantidade }) => <Link key={titulo} to={destino}>{titulo} ({quantidade})</Link>)}
-                <Link to="/explorar">Explorar oportunidades</Link>
-            </nav>
+
+        <section
+            className="painel-proximas painel-acoes-v2"
+            aria-labelledby="titulo-acoes"
+        >
+            <header className="painel-acoes-topo">
+                <div>
+                    <span className="painel-acoes-kicker">
+                        SEU PAINEL DE ATIVIDADES
+                    </span>
+
+                    <h3 id="titulo-acoes">
+                        O que merece sua atenção?
+                    </h3>
+
+                    <p>
+                        Acompanhe suas pendências e atividades.
+                    </p>
+                </div>
+
+                <span className="painel-acoes-simbolo" aria-hidden="true">
+                    ✦
+                </span>
+            </header>
+
+            <div className="painel-acoes-conteudo">
+                <div className="painel-acompanhamento">
+                    <h4>Em acompanhamento</h4>
+
+                    <ul className="painel-pendencias-lista">
+                        {prioridades.map(({ destino, titulo, quantidade }) => (
+                            <li key={titulo}>
+                                <Link to={destino} className="painel-pendencia-link">
+                                    <span className="painel-pendencia-info">
+                                        <strong>{titulo}</strong>
+                                        <small>
+                                            {quantidade} {quantidade === 1
+                                                ? 'registro'
+                                                : 'registros'}
+                                        </small>
+                                    </span>
+
+                                    <span className="painel-pendencia-acao">
+                                        Acompanhar →
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+
+                        {prioridades.length === 0 && (
+                            <li className="painel-sem-pendencias">
+                                Nenhuma pendência no momento.
+                            </li>
+                        )}
+                    </ul>
+                </div>
+
+                <aside className="painel-acessos">
+                    <h4>Acessos rápidos</h4>
+
+                    <nav aria-label="Atalhos do painel">
+
+                        {atalhos.map(({ destino, titulo, quantidade }) => (
+                            <Link
+                                key={titulo}
+                                to={destino}
+                                className="painel-atalho"
+                            >
+                                <span className="atalho-cabecalho">
+                                    <span className="atalho-icone" aria-hidden="true">
+                                        {({
+                                            'Convites pendentes': '✉',
+                                            'Candidaturas pendentes': '➤',
+                                            'Contribuições aguardando confirmação': '◷',
+                                            'Experiências documentadas': '★'
+                                        })[titulo] ?? '✦'}
+                                    </span>
+
+                                    <strong className="atalho-quantidade">
+                                        {quantidade}
+                                    </strong>
+                                </span>
+
+                                <span className="atalho-titulo">
+                                    {titulo}
+                                </span>
+                            </Link>
+                        ))}
+
+                        <Link to="/explorar" className="painel-atalho">
+                            <span>Explorar oportunidades</span>
+                            <span aria-hidden="true">↗</span>
+                        </Link>
+                    </nav>
+                </aside>
+            </div>
         </section>
+
         <div className="grade-paineis atividade-painel">
-            <section className="painel">
-                <h3>Seus projetos</h3>
-                <Link to="/projetos">Ver meus projetos</Link>
-                {ativos.length > 0 && <ul className="lista-atividade">{ativos.map((projeto) => <li key={projeto.id}>
-                    <Link to={'/projetos/' + projeto.id}>{projeto.titulo}</Link>
-                    <p>{aceitas.find((item) => item.idProjeto === projeto.id)?.papel || 'Participante'} · Em andamento</p>
-                    <Link to={'/projetos/' + projeto.id + '#minha-jornada'}>Minha Jornada em {projeto.titulo}</Link>
-                </li>)}</ul>}
+
+            <section className="painel painel-projetos-v2">
+                <div className="painel-projetos-topo">
+                    <div>
+                        <span className="painel-projetos-kicker">
+                            SEU ESPAÇO DE COLABORAÇÃO
+                        </span>
+
+                        <h3>Seus projetos</h3>
+
+                        <p>
+                            Acompanhe suas equipes e continue
+                            de onde parou.
+                        </p>
+                    </div>
+
+                    <Link to="/projetos" className="projetos-ver-todos">
+                        Ver todos os projetos ↗
+                    </Link>
+                </div>
+
+                {ativos.length > 0 ? (
+                    <ul className="projetos-resumo-grid">
+                        {ativos.map((projeto) => (
+                            <li key={projeto.id}>
+                                <h4>{projeto.titulo}</h4>
+
+                                <div className="projeto-resumo-etiquetas">
+                                    <span className="projeto-status">
+                                        Em andamento
+                                    </span>
+
+                                    <span className="projeto-papel">
+                                        {aceitas.find(
+                                            (item) => item.idProjeto === projeto.id
+                                        )?.papel || 'Participante'}
+                                    </span>
+                                </div>
+
+                                <div className="projeto-resumo-acoes">
+                                    <Link to={'/projetos/' + projeto.id}>
+                                        Ver projeto ↗
+                                    </Link>
+
+                                    <Link
+                                        to={
+                                            '/projetos/' +
+                                            projeto.id +
+                                            '#minha-jornada'
+                                        }
+                                    >
+                                        Minha Jornada ↗
+                                    </Link>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div className="projetos-sem-ativos">
+                        <p>
+                            Você ainda não participa de projetos
+                            em andamento.
+                        </p>
+
+                        <Link to="/explorar">
+                            Explorar oportunidades ↗
+                        </Link>
+                    </div>
+                )}
             </section>
-            <section className="painel">
-                <h3>Decisões recebidas ({decisoes.length})</h3>
-                {decisoes.length === 0 ? <p>Nenhuma decisão recebida.</p> : <ul className="lista-atividade">{decisoes.map((item) =>
-                    <li key={item.id}>{item.projeto} · {item.funcao} · {estadosCandidatura[item.situacao]}</li>
-                )}</ul>}
-                <Link to="/candidaturas">Ver minhas candidaturas</Link>
+
+            {/* DECISÕES RECEBIDAS */}
+            <section className="painel painel-decisoes-v2">
+
+                <div className="decisoes-cabecalho">
+                    <span className="decisoes-icone" aria-hidden="true">
+                        ✉
+                    </span>
+
+                    <div className="decisoes-titulos">
+                        <h3>Decisões recebidas</h3>
+                        <p>Acompanhe as respostas às suas candidaturas.</p>
+                    </div>
+
+                    <span className="decisoes-contador">
+                        {decisoes.length}
+                    </span>
+                </div>
+
+                {decisoes.length === 0 ? (
+                    <p>Nenhuma decisão recebida.</p>
+                ) : (
+                    <ul className="lista-atividade">
+                        {decisoes.map((item) => (
+
+                            <li key={item.id} className="decisao-item">
+                                <div className="decisao-informacoes">
+                                    <strong>{item.projeto}</strong>
+                                    <span>{item.funcao}</span>
+                                </div>
+
+                                <span
+                                    className="decisao-status"
+                                    data-status={item.situacao}
+                                >
+                                    {estadosCandidatura[item.situacao]}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                <Link
+                    to="/candidaturas"
+                    className="decisoes-ver-link"
+                >
+                    Ver minhas candidaturas ↗
+                </Link>
+
             </section>
+
+            {/* TAREFAS ATRIBUÍDAS */}
             <section className="painel" id="tarefas-painel">
-                <h3>Tarefas atribuídas</h3>
-                {projetosTarefas.length === 0 ? <p>Nenhuma tarefa atribuída.</p> :
-                    <ResumoTarefas projetos={projetosTarefas} usuario={usuario}
-                        responsaveis={new Set(aceitas.map((item) => item.id))} />}
+
+                <div className="tarefas-cabecalho">
+                    <span className="tarefas-icone" aria-hidden="true">
+                        ☑
+                    </span>
+
+                    <div className="tarefas-titulos">
+                        <h3>Tarefas atribuídas</h3>
+                        <p>Acompanhe suas atividades e entregas.</p>
+                    </div>
+                </div>
+
+                {projetosTarefas.length === 0 ? (
+                    <p>Nenhuma tarefa atribuída.</p>
+                ) : (
+                    <ResumoTarefas
+                        projetos={projetosTarefas}
+                        usuario={usuario}
+                        responsaveis={
+                            new Set(aceitas.map((item) => item.id))
+                        }
+                    />
+                )}
             </section>
+
         </div>
     </section>
 }
@@ -122,10 +335,47 @@ function ResumoTarefas({ projetos, usuario, responsaveis }) {
         .map((tarefa) => ({ tarefa, projeto: projetos[indice] })))
     const ordem = { EM_ANDAMENTO: 0, A_FAZER: 1, CONCLUIDA: 2 }
     itens.sort((a, b) => ordem[a.tarefa.estado] - ordem[b.tarefa.estado])
-    return itens.length === 0 ? <p>Nenhuma tarefa atribuída.</p> :
-        <><p className="total-tarefas"><strong>{itens.length}</strong> no seu quadro</p>
-        <ul className="lista-atividade">{itens.map(({ tarefa, projeto }) => <li key={tarefa.id}>
-            {tarefa.titulo} · {estadosTarefa[tarefa.estado]} ·{' '}
-            <Link to={'/projetos/' + projeto.id + '#tarefas'}>{projeto.titulo}</Link>
-        </li>)}</ul></>
+
+
+    return (
+        <>
+            <span
+                className="tarefas-contador"
+                aria-label={`${itens.length} tarefas atribuídas`}
+            >
+                {itens.length}
+            </span>
+
+            {itens.length === 0 ? (
+                <p>Nenhuma tarefa atribuída.</p>
+            ) : (
+                <ul className="tarefas-resumo-lista">
+                    {itens.map(({ tarefa, projeto }) => (
+
+                        <li key={tarefa.id} className="tarefa-resumo-item">
+                            <div className="tarefa-resumo-corpo">
+                                <strong>{tarefa.titulo}</strong>
+
+                                <span
+                                    className="tarefa-resumo-status"
+                                    data-status={tarefa.estado}
+                                >
+                                    {estadosTarefa[tarefa.estado]}
+                                </span>
+                            </div>
+
+                            <Link
+                                className="tarefa-resumo-atalho"
+                                to={'/projetos/' + projeto.id + '#tarefas'}
+                            >
+                                {projeto.titulo} ↗
+                            </Link>
+                        </li>
+
+                    ))}
+                </ul>
+            )}
+        </>
+    )
+
 }
