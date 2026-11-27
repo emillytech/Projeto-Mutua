@@ -6,6 +6,8 @@ import { api, useAcao, useDados } from '../api'
 import { estadosCandidatura as situacoes, candidaturasDe as caminhoMinhas } from '../colaboracao'
 import Etiqueta from '../components/Etiqueta'
 import { Feedback, Formulario } from '../components/Acoes'
+import capaFrontend from '../assets/mutua/programacao.webp'
+import capaColaboracao from '../assets/mutua/programacao2.webp'
 
 const modalidades = { REMOTA: 'Remota', PRESENCIAL: 'Presencial', HIBRIDA: 'Híbrida' }
 const campo = (nome, rotulo, maxLength, longo = false) => ({ nome, rotulo, required: true, maxLength, longo })
@@ -15,8 +17,10 @@ const camposVaga = [
     { nome: 'quantidade', rotulo: 'Quantidade de vagas', type: 'number', min: 1, max: 2147483647, required: true },
     { nome: 'modalidade', rotulo: 'Modalidade', opcoes: Object.entries(modalidades), required: true },
     campo('condicoes', 'Condições de colaboração', 500, true),
-    { nome: 'remunerada', rotulo: 'Remuneração', required: true,
-        opcoes: [['sim', 'Remunerada'], ['nao', 'Não remunerada']] }
+    {
+        nome: 'remunerada', rotulo: 'Remuneração', required: true,
+        opcoes: [['sim', 'Remunerada'], ['nao', 'Não remunerada']]
+    }
 ]
 const camposMotivacao = [campo('motivacao', 'Motivação', 500, true)]
 const normalizar = (valor) => valor.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
@@ -45,6 +49,52 @@ function ResumoVaga({ vaga }) {
         </Etiqueta>
         <p className="vagas-disponiveis"><Etiqueta tom={vaga.disponiveis > 0 ? 'positivo' : 'atencao'}>{vaga.disponiveis > 0 ? `${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Sem vagas disponíveis'}</Etiqueta></p>
     </div>
+}
+
+function ResumoVagaCatalogo({ vaga }) {
+    const tecnologias = String(vaga.tecnologias ?? '')
+        .split(/[,;]/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+
+    return (
+        <div className="resumo-vaga-catalogo">
+            <div className="oportunidade-dados-rapidos">
+                <span>{vaga.area}</span>
+                <span>{modalidades[vaga.modalidade]}</span>
+            </div>
+
+            {tecnologias.length > 0 && (
+                <div className="oportunidade-tecnologias">
+                    <strong>Habilidades e tecnologias</strong>
+
+                    <div className="etiquetas">
+                        {tecnologias.map((item, indice) => (
+                            <Etiqueta key={`${item}-${indice}`}>
+                                {item}
+                            </Etiqueta>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <div className="oportunidade-situacao">
+                <Etiqueta tom={vaga.remunerada ? 'positivo' : 'neutro'}>
+                    {vaga.remunerada
+                        ? 'Colaboração remunerada'
+                        : 'Colaboração não remunerada'}
+                </Etiqueta>
+
+                <Etiqueta
+                    tom={vaga.disponiveis > 0 ? 'positivo' : 'atencao'}
+                >
+                    {vaga.disponiveis > 0
+                        ? `${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis`
+                        : 'Sem vagas disponíveis'}
+                </Etiqueta>
+            </div>
+        </div>
+    )
 }
 
 export function Explorar({ usuario }) {
@@ -97,14 +147,28 @@ export function Explorar({ usuario }) {
                 <button onClick={() => { setBusca(''); setArea(''); setModalidade(''); setDisponibilidade('disponivel') }}>Limpar filtros</button>
             </EstadoVazio> :
                 <ul className="lista-pessoas lista-oportunidades">{resultados.map((vaga) => <li key={vaga.id}>
-                    <div className="capa-vaga"><MiniaturaTema texto={[vaga.funcao, vaga.tecnologias, vaga.area].join(' ')} /></div>
+
+                    <div className="capa-vaga">
+                        <img
+                            className="miniatura-tema"
+                            src={
+                                vaga.projeto === 'Teste Participacao Automatica'
+                                    ? capaColaboracao
+                                    : capaFrontend
+                            }
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+
                     <div className="conteudo-vaga"><header className="cabecalho-oportunidade">
                         <h3><Link to={'/explorar/' + vaga.id}>{vaga.projeto} · {vaga.funcao}</Link></h3>
                     </header>
-                    <p className="descricao-oportunidade">{vaga.descricao}</p>
-                    {inscricoes.filter((item) => item.idVaga === vaga.id).map((item) => <Etiqueta
-                        key={item.id} estado={item.situacao}>Candidatura {situacoes[item.situacao].toLowerCase()}</Etiqueta>)}
-                    <ResumoVaga vaga={vaga} />
+                        <p className="descricao-oportunidade">{vaga.descricao}</p>
+                        {inscricoes.filter((item) => item.idVaga === vaga.id).map((item) => <Etiqueta
+                            key={item.id} estado={item.situacao}>Candidatura {situacoes[item.situacao].toLowerCase()}</Etiqueta>)}
+                        <ResumoVagaCatalogo vaga={vaga} />
                     </div><Link className="acao" to={'/explorar/' + vaga.id}>Ver oportunidade</Link>
                 </li>)}</ul>}
         </>}
@@ -178,18 +242,18 @@ function ListaCandidaturas({ usuario, vaga, podeAceitar, atualizarVagas }) {
             candidaturas.length === 0 ? <EstadoVazio titulo="Nenhuma candidatura." /> :
                 <ul className="lista-pessoas registros-candidatura">{candidaturas.map((item) => <li key={item.id}>
                     <div className="registro-identidade"><h3>{vaga ? item.candidato : item.projeto + ' · ' + item.funcao}</h3>
-                    <p>Situação <Etiqueta estado={item.situacao}>{situacoes[item.situacao]}</Etiqueta></p>
-                    <p>{item.motivacao}</p></div>
+                        <p>Situação <Etiqueta estado={item.situacao}>{situacoes[item.situacao]}</Etiqueta></p>
+                        <p>{item.motivacao}</p></div>
                     <div className="registro-controles">
-                    {!vaga && item.situacao === 'ACEITA' &&
-                        <Link to={'/projetos/' + item.idProjeto}>Abrir projeto</Link>}
-                    {item.situacao === 'PENDENTE' && (vaga ? <>
-                        <button disabled={acao.ocupado || !podeAceitar} onClick={() => alterar(
-                            item, 'decisao', { aceitar: true }, 'Candidatura aceita.')}>Aceitar candidatura</button>{' '}
-                        <button disabled={acao.ocupado} onClick={() => alterar(
-                            item, 'decisao', { aceitar: false }, 'Candidatura recusada.')}>Recusar candidatura</button>
-                    </> : <button disabled={acao.ocupado} onClick={() => alterar(
-                        item, 'cancelamento', undefined, 'Candidatura cancelada.')}>Cancelar candidatura</button>)}</div>
+                        {!vaga && item.situacao === 'ACEITA' &&
+                            <Link to={'/projetos/' + item.idProjeto}>Abrir projeto</Link>}
+                        {item.situacao === 'PENDENTE' && (vaga ? <>
+                            <button disabled={acao.ocupado || !podeAceitar} onClick={() => alterar(
+                                item, 'decisao', { aceitar: true }, 'Candidatura aceita.')}>Aceitar candidatura</button>{' '}
+                            <button disabled={acao.ocupado} onClick={() => alterar(
+                                item, 'decisao', { aceitar: false }, 'Candidatura recusada.')}>Recusar candidatura</button>
+                        </> : <button disabled={acao.ocupado} onClick={() => alterar(
+                            item, 'cancelamento', undefined, 'Candidatura cancelada.')}>Cancelar candidatura</button>)}</div>
                 </li>)}</ul>}
     </>
 }
@@ -225,16 +289,16 @@ function VagasProjeto({ id, usuario }) {
             {vagas.length === 0 ? <p>Nenhuma vaga publicada.</p> :
                 <ul className="lista-pessoas lista-vagas-admin">{vagas.map((vaga) => <li key={vaga.id}>
                     <div className="registro-identidade"><h3>{vaga.funcao}</h3>
-                    <p>{vaga.descricao}</p>
-                    <p><strong>Tecnologias</strong> {vaga.tecnologias}</p>
-                    <p><strong>Modalidade</strong> {modalidades[vaga.modalidade]}</p>
-                    <p className="condicoes"><strong>Condições</strong> {vaga.condicoes}</p>
-                    <p>{vaga.aberta && emAndamento ? `Aberta · ${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Encerrada'}</p>
+                        <p>{vaga.descricao}</p>
+                        <p><strong>Tecnologias</strong> {vaga.tecnologias}</p>
+                        <p><strong>Modalidade</strong> {modalidades[vaga.modalidade]}</p>
+                        <p className="condicoes"><strong>Condições</strong> {vaga.condicoes}</p>
+                        <p>{vaga.aberta && emAndamento ? `Aberta · ${vaga.disponiveis} de ${vaga.quantidade} vagas disponíveis` : 'Encerrada'}</p>
                     </div><div className="registro-controles"><button type="button" aria-expanded={selecao?.id === vaga.id} onClick={() =>
                         selecionarVaga(selecao?.id === vaga.id ? null : vaga)}>Ver candidaturas</button>{' '}
-                    {vaga.aberta && <button disabled={acao.ocupado} onClick={() => acao.executar(
-                        () => api(caminhoVaga(vaga.id) + '/encerramento' + identidade(usuario), 'PATCH'),
-                        'Vaga encerrada.')}>Encerrar vaga</button>}</div>
+                        {vaga.aberta && <button disabled={acao.ocupado} onClick={() => acao.executar(
+                            () => api(caminhoVaga(vaga.id) + '/encerramento' + identidade(usuario), 'PATCH'),
+                            'Vaga encerrada.')}>Encerrar vaga</button>}</div>
                 </li>)}</ul>}
         </>}
         {selecionada && <section>

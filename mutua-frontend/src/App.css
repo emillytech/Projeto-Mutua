@@ -559,7 +559,7 @@ main ul.acoes-painel {
 }
 
 main ul.lista-oportunidades {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
 }
 
 .destaque-painel {
@@ -1339,7 +1339,7 @@ button:not(:disabled):hover,
 }
 
 .lista-oportunidades:has(> li:only-child) {
-    grid-template-columns: minmax(0, 52rem);
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .lista-oportunidades>li {
