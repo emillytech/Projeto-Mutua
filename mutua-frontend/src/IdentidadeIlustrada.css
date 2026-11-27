@@ -613,3 +613,10 @@ main ul.diretorio-pessoas {
     letter-spacing: -0.03em;
     text-shadow: 0 2px 8px #120A30;
 }
+
+/* Banner Meus projetos — altura maior no desktop */
+@media (min-width: 48.01rem) {
+    .cabecalho-area[data-cena="projetos"] {
+        min-height: 18rem;
+    }
+}

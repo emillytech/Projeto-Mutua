@@ -291,14 +291,24 @@
     grid-template-columns: minmax(7rem, 20%) minmax(0, 1.2fr) minmax(0, 1fr) auto;
 }
 
-.projeto-contexto {
-    padding-inline-start: .8rem;
-    border-inline-start: 1px solid var(--linha);
+/* Informações dos cartões — Meus projetos */
+.area-projetos .lista-projetos .projeto-contexto {
+    display: grid;
+    align-content: center;
+    gap: 0.55rem;
+
     min-width: 0;
+    padding: 0.85rem 1rem;
+
+    background: linear-gradient(135deg, #242D50, #192744);
+    border: 1px solid #45577E;
+    border-radius: 0.75rem;
+
+    box-shadow: inset 3px 0 0 #A77AFF;
 }
 
-.projeto-contexto>*+* {
-    margin-block-start: .4rem;
+.area-projetos .lista-projetos .projeto-contexto>*+* {
+    margin-block-start: 0;
 }
 
 .workspace-projeto {
@@ -834,4 +844,28 @@ main ul.lista-vagas-admin:has(> li:only-child) {
 .rede-profissional .diretorio-pessoas .habilidades-pessoa>strong,
 .rede-profissional .diretorio-pessoas .tecnologias-pessoa>strong {
     margin-bottom: 0.55rem;
+}
+
+/* Destaque dos títulos — Meus projetos */
+.area-projetos .lista-projetos .projeto-dados h3 {
+    margin-bottom: 0.65rem;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: #58B8FF;
+}
+
+.area-projetos .lista-projetos .projeto-dados p {
+    color: #E0E7FF;
+    line-height: 1.55;
+}
+
+/* Miniaturas dos cartões de projetos */
+@media (min-width: 48.01rem) {
+    .area-projetos .cartao-projeto>img.miniatura-tema {
+        width: 100%;
+        height: 7rem;
+        object-fit: cover;
+    }
 }

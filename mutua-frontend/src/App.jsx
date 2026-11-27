@@ -48,7 +48,7 @@ function App() {
             </NavLink>
 
             <NavLink to="/projetos" onClick={() => setMenuAberto(false)}>
-              Meus projetos
+              Projetos
             </NavLink>
 
             <NavLink to="/experiencias" onClick={() => setMenuAberto(false)}>

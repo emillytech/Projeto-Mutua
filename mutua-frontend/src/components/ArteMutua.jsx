@@ -7,8 +7,9 @@ import experiencia from '../assets/mutua/experiencia.webp'
 import painel from '../assets/mutua/painel.webp'
 import programacao from '../assets/mutua/programacao.webp'
 import trilha from '../assets/mutua/trilha.webp'
+import imagemProjetos from '../assets/mutua/projetos.webp'
 
-const cenas = { entrada, comunidade, descoberta, design, educacao, experiencia, painel, programacao, trilha }
+const cenas = {projetos: imagemProjetos, entrada, comunidade, descoberta, design, educacao, experiencia, painel, programacao, trilha }
 
 export function CenaMutua({ nome }) {
     return <img className="cena-mutua" src={cenas[nome]} alt="" decoding="async" />
