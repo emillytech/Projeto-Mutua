@@ -687,3 +687,151 @@ main ul.lista-vagas-admin:has(> li:only-child) {
 .area-perfil .lista-competencias .etiqueta:nth-child(4n + 4) {
     background: #67b7ff;
 }
+
+/* Cartões do diretório de pessoas */
+.rede-profissional .diretorio-pessoas>li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Botão sempre na parte inferior */
+.rede-profissional .diretorio-pessoas>li>.acao {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+/* Etiquetas vibrantes — página Pessoas */
+
+/* Frontend */
+.rede-profissional .etiquetas .etiqueta[data-tom="react"] {
+    background: #853BFF;
+    color: #FFFFFF;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="javascript"] {
+    background: #FFD000;
+    color: #151023;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="html"] {
+    background: #FF681C;
+    color: #151023;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="css"] {
+    background: #249BFF;
+    color: #101322;
+}
+
+/* Backend */
+.rede-profissional .etiquetas .etiqueta[data-tom="java"] {
+    background: #00CE8A;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="spring"] {
+    background: #91DB00;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="mysql"],
+.rede-profissional .etiquetas .etiqueta[data-tom="api"] {
+    background: #00BDEB;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="git"] {
+    background: #FF5529;
+    color: #101322;
+}
+
+/* Design e UX */
+.rede-profissional .etiquetas .etiqueta[data-tom="design"] {
+    background: #FF388D;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="prototipacao"] {
+    background: #FF8A15;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="ux"] {
+    background: #2785FF;
+    color: #101322;
+}
+
+.rede-profissional .etiquetas .etiqueta[data-tom="acessibilidade"] {
+    background: #00C984;
+    color: #101322;
+}
+
+/* Conhecimentos gerais */
+.rede-profissional .etiquetas .etiqueta[data-tom="fundamento"] {
+    background: #6E32E8;
+    color: #FFFFFF;
+}
+
+/* Apresentação profissional — página Pessoas */
+
+/* Nome com destaque e brilho ao passar o mouse */
+.rede-profissional .diretorio-pessoas .nome-link-pessoa {
+    display: inline-block;
+    color: #58B8FF;
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, text-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.rede-profissional .diretorio-pessoas .nome-link-pessoa:hover {
+    color: #FFE25C;
+    text-decoration: none;
+    text-shadow: 0 0 8px #FFCE4580,
+        0 0 20px #FFD43B70;
+    transform: translateY(-2px);
+}
+
+.rede-profissional .diretorio-pessoas .nome-link-pessoa:focus-visible {
+    color: #FFE25C;
+    outline: 2px solid #FFE25C;
+    outline-offset: 4px;
+    text-decoration: none;
+}
+
+/* Título profissional mais visível */
+.rede-profissional .diretorio-pessoas .titulo-profissional-pessoa {
+    margin: 0.4rem 0 0;
+    color: #E6DDFF;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+/* Identificação da área de interesse */
+.rede-profissional .diretorio-pessoas .area-interesse-pessoa {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+/* Espaçamento entre títulos e etiquetas */
+.rede-profissional .diretorio-pessoas .area-interesse-pessoa>strong,
+.rede-profissional .diretorio-pessoas .habilidades-pessoa>strong,
+.rede-profissional .diretorio-pessoas .tecnologias-pessoa>strong {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #F5F2FF;
+}
+
+.rede-profissional .diretorio-pessoas .habilidades-pessoa>strong,
+.rede-profissional .diretorio-pessoas .tecnologias-pessoa>strong {
+    margin-bottom: 0.55rem;
+}

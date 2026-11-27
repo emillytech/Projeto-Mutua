@@ -597,3 +597,19 @@ main ul.diretorio-pessoas {
         grid-column: 1 / -1;
     }
 }
+
+/* Banner Pessoas — altura maior no desktop */
+@media (min-width: 48.01rem) {
+    .cabecalho-area[data-cena="comunidade"] {
+        min-height: 18rem;
+    }
+}
+
+/* Título do banner Pessoas */
+.cabecalho-area[data-cena="comunidade"] h2 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 800;
+    color: #FFD43B;
+    letter-spacing: -0.03em;
+    text-shadow: 0 2px 8px #120A30;
+}
