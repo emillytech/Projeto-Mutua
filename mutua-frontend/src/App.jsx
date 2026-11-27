@@ -76,7 +76,7 @@ function App() {
 
           {!identidade.restaurando && usuarioSelecionado === null && (
             <Link
-              to="/perfil?cadastro=1"
+              to="/perfil"
               className="acao cadastro-navbar"
             >
               Criar meu perfil

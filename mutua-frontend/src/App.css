@@ -1761,15 +1761,7 @@ button:not(:disabled):hover,
 }
 
 .area-perfil .perfil-dados {
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-}
-
-.area-perfil .perfil-dados> :first-child {
-    grid-row: span 2;
-}
-
-.area-perfil .perfil-dados> :last-child {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
 }
 
 .area-projetos .lista-projetos {
@@ -1951,7 +1943,7 @@ main ul.lista-vagas-admin:has(> li:only-child) {
 }
 
 /* Tablet e notebooks menores */
-@media (max-width: 70rem) {
+@media (max-width: 82rem) {
 
     .barra-mutua,
     .barra-mutua:has(.cadastro-navbar) {
@@ -3386,5 +3378,335 @@ main ul.lista-vagas-admin:has(> li:only-child) {
 @media (prefers-reduced-motion: reduce) {
     .inicio-painel .painel-acessos .painel-atalho:not(:last-child):hover {
         transform: none;
+    }
+}
+
+/* ===== MEU PERFIL: BOAS-VINDAS ===== */
+
+.perfil-cadastro-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 410px;
+    padding: 48px;
+    overflow: hidden;
+    border: 2px solid #9875ed;
+    border-radius: 24px;
+    background: #171038;
+    box-shadow: 7px 7px 0 #09091c;
+}
+
+.perfil-cadastro-imagem {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -1;
+}
+
+.perfil-cadastro-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+            rgba(17, 12, 45, 0.96) 0%,
+            rgba(17, 12, 45, 0.82) 30%,
+            transparent 70%);
+    z-index: 0;
+}
+
+.perfil-cadastro-intro {
+    position: relative;
+    z-index: 1;
+    width: 46%;
+    max-width: 460px;
+}
+
+.perfil-cadastro-etiqueta {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #c2a5ff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.perfil-cadastro-intro h1 {
+    margin: 0 0 20px;
+    color: #fff;
+    font-size: clamp(32px, 3.5vw, 50px);
+    line-height: 1.12;
+    font-weight: 800;
+}
+
+.perfil-cadastro-intro h1 em {
+    color: #ffd747;
+    font-style: normal;
+}
+
+.perfil-cadastro-intro p {
+    max-width: 390px;
+    margin: 0;
+    color: #e0dcf2;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* ===== MEU PERFIL: FORMULÁRIO DE CADASTRO ===== */
+
+.perfil-cadastro-formulario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 36px;
+    margin-top: 24px;
+    padding: 32px;
+    background: #141c38;
+    border: 1px solid #6554a0;
+    border-radius: 20px;
+}
+
+.perfil-cadastro-formulario-intro {
+    max-width: 420px;
+}
+
+.perfil-cadastro-formulario-intro h2 {
+    margin: 0 0 14px;
+    color: #ffffff;
+    font-size: clamp(25px, 3vw, 34px);
+    line-height: 1.2;
+}
+
+.perfil-cadastro-formulario-intro p {
+    margin: 0;
+    color: #c8d0eb;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.perfil-cadastro-campos {
+    min-width: 0;
+    padding: 24px;
+    background: #0c142c;
+    border: 1px solid #46557e;
+    border-radius: 16px;
+}
+
+.perfil-cadastro-campos form {
+    width: 100%;
+}
+
+.perfil-cadastro-campos input {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.perfil-cadastro-aviso {
+    margin: 16px 0 0;
+    color: #aab6d5;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Adaptação para telas menores */
+
+@media (max-width: 800px) {
+    .perfil-cadastro-formulario {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 22px;
+    }
+
+    .perfil-cadastro-campos {
+        padding: 20px;
+    }
+
+    /* Banner de cadastro no celular */
+
+    .perfil-cadastro-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 28px 22px 0;
+    }
+
+    .perfil-cadastro-intro {
+        width: 100%;
+        max-width: none;
+    }
+
+    .perfil-cadastro-intro h1 {
+        font-size: clamp(30px, 8vw, 38px);
+        line-height: 1.12;
+    }
+
+    .perfil-cadastro-intro p {
+        max-width: 34ch;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .perfil-cadastro-hero::before {
+        display: none;
+    }
+
+    .perfil-cadastro-imagem {
+        position: relative;
+        inset: auto;
+        z-index: 0;
+        display: block;
+        width: calc(100% + 44px);
+        max-width: none;
+        height: 220px;
+        margin: 18px -22px 0;
+        object-fit: cover;
+        object-position: 55% center;
+    }
+
+}
+
+/* ===== MEU PERFIL: CABEÇALHO PROFISSIONAL ===== */
+
+.area-perfil .perfil-cabecalho {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+    min-height: 230px;
+    padding: clamp(24px, 3vw, 40px);
+}
+
+.perfil-cabecalho-conteudo {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    min-width: 0;
+}
+
+.perfil-cabecalho-etiqueta {
+    color: #c2a5ff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.perfil-cabecalho .perfil-identidade {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.perfil-cabecalho .perfil-identidade h3 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.15;
+}
+
+.perfil-cabecalho .perfil-identidade p {
+    margin: 6px 0 0;
+    line-height: 1.4;
+}
+
+.perfil-cabecalho-orientacao {
+    max-width: 55ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.perfil-cabecalho-acoes {
+    display: grid;
+    gap: 10px;
+    min-width: 210px;
+}
+
+.perfil-cabecalho-acoes .acao {
+    width: 100%;
+}
+
+.area-perfil .perfil-cabecalho .perfil-cabecalho-acoes .acao.secundaria {
+    background: #263456;
+    border-color: #7481a6;
+    color: #ffffff;
+}
+
+/* ===== MEU PERFIL: EDIÇÃO ===== */
+
+.area-perfil .perfil-edicao {
+    padding: 18px 22px;
+    background: #141c38;
+    border: 1px solid #6554a0;
+    border-radius: 16px;
+}
+
+.perfil-edicao[open] {
+    padding-bottom: 28px;
+}
+
+.perfil-edicao-intro {
+    max-width: 650px;
+    margin: 24px 0;
+}
+
+.perfil-edicao-intro h4 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+.perfil-edicao-intro p {
+    margin: 0;
+    color: #c8d0eb;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.perfil-edicao .formulario-perfil {
+    gap: 20px;
+}
+
+.perfil-edicao .formulario-perfil fieldset {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.perfil-edicao .formulario-perfil button[type="submit"] {
+    margin-top: 8px;
+}
+
+@media (max-width: 800px) {
+    .perfil-edicao .formulario-perfil fieldset {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 540px) {
+    .perfil-edicao .formulario-perfil fieldset {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Cabeçalho do perfil em telas menores */
+
+@media (max-width: 768px) {
+    .area-perfil .perfil-cabecalho {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px;
+    }
+
+    .perfil-cabecalho-acoes {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .perfil-cabecalho .perfil-identidade h3 {
+        overflow-wrap: anywhere;
     }
 }
