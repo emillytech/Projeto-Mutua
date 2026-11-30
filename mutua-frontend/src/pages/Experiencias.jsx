@@ -68,7 +68,7 @@ function Portfolio({ usuario }) {
 
 export default function Experiencias({ usuarioSelecionado }) {
     return <section className="area-interna area-experiencias">
-        <Cabecalho titulo={<>Minhas <em>experiências</em></>} cena="experiencia" descricao="Reúna o trabalho que você documentou e os projetos de que participou." tom="registro" />
+        <Cabecalho titulo={<>Minhas <em>experiências</em></>} cena="experiencias" descricao="Reúna o trabalho que você documentou e os projetos de que participou." tom="registro" />
         {usuarioSelecionado ? <>
             <div className="etiquetas">
                 <Link className="acao" to="/contribuicoes">Minhas contribuições</Link>
