@@ -157,6 +157,63 @@ class EscritasProjetoMySqlTests {
         assertEquals(1, contribuicoes.buscarPorId(30).orElseThrow().revisao());
     }
 
+    @Test
+    void ultimaEvidenciaAtivaSubmetidaRetorna409EPreservaConfirmacao() throws Exception {
+        jdbc.update("INSERT INTO EVIDENCIA(id, idCONTRIBUICAO, tipo, titulo, url, excluidaEm) "
+                + "VALUES (41, 30, 'DOCUMENTO', 'Material antigo', 'https://example.test/antigo', NOW())");
+        var antes = contribuicoes.buscarPorId(30).orElseThrow();
+        assertEquals(201, confirmar(1));
+
+        assertEquals(409, excluirEvidencia(40));
+
+        assertTrue(evidencias.buscarPorId(40).isPresent());
+        assertEquals(antes, contribuicoes.buscarPorId(30).orElseThrow());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM VALIDACAO WHERE revisaoContribuicao = 1 AND revogadaEm IS NULL",
+                Integer.class));
+    }
+
+    @Test
+    void ultimaEvidenciaEmRascunhoPodeSerExcluidaSemMudarRevisao() throws Exception {
+        jdbc.update("UPDATE CONTRIBUICAO SET situacao = 'RASCUNHO' WHERE id = 30");
+        var antes = contribuicoes.buscarPorId(30).orElseThrow();
+
+        assertEquals(204, excluirEvidencia(40));
+
+        assertTrue(evidencias.buscarPorId(40).isEmpty());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM EVIDENCIA WHERE id = 40 AND excluidaEm IS NOT NULL", Integer.class));
+        assertEquals(antes, contribuicoes.buscarPorId(30).orElseThrow());
+    }
+
+    @Test
+    void exclusoesConcorrentesEmContribuicaoSubmetidaPreservamUmaEvidencia() throws Exception {
+        jdbc.update("INSERT INTO EVIDENCIA(id, idCONTRIBUICAO, tipo, titulo, url) "
+                + "VALUES (41, 30, 'DOCUMENTO', 'Segundo material', 'https://example.test/segundo')");
+
+        var status = emConcorrencia(
+                () -> assertTrue(evidencias.excluir(40, 2)),
+                () -> excluirEvidencia(41));
+
+        assertEquals(409, status);
+        assertTrue(evidencias.buscarPorId(40).isEmpty());
+        assertTrue(evidencias.buscarPorId(41).isPresent());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM EVIDENCIA WHERE idCONTRIBUICAO = 30 AND excluidaEm IS NULL", Integer.class));
+        assertEquals(2, contribuicoes.buscarPorId(30).orElseThrow().revisao());
+    }
+
+    private int excluirEvidencia(int id) throws Exception {
+        var requisicao = HttpRequest.newBuilder(
+                        URI.create("http://127.0.0.1:" + porta + "/evidencias/" + id + "?idUsuario=2"))
+                .timeout(Duration.ofSeconds(15))
+                .DELETE()
+                .build();
+        try (var cliente = HttpClient.newHttpClient()) {
+            return cliente.send(requisicao, HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
+    }
+
     private int statusCartao(HttpClient cliente, int id) throws Exception {
         var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + "/participacoes/" + id + "/experience-card"))
                 .timeout(Duration.ofSeconds(15))

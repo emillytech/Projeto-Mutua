@@ -174,14 +174,21 @@ public class EvidenciaService {
         }
 
         Evidencia evidencia = encontrada.get();
+        Contribuicao contribuicao = evidencia.getContribuicao();
 
-        validarEscrita(evidencia.getContribuicao(), idUsuario);
+        validarEscrita(contribuicao, idUsuario);
+
+        if ("SUBMETIDA".equals(contribuicao.getSituacao())
+                && !evidenciaRepository.existsByContribuicao_IdAndIdNotAndExcluidaEmIsNull(contribuicao.getId(), id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Uma contribuição submetida deve manter pelo menos uma evidência ativa");
+        }
 
         evidencia.setExcluidaEm(LocalDateTime.now());
 
         evidenciaRepository.save(evidencia);
 
-        atualizarRevisaoSeSubmetida(evidencia.getContribuicao());
+        atualizarRevisaoSeSubmetida(contribuicao);
 
         return true;
     }

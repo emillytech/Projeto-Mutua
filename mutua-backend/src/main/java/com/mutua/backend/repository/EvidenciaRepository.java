@@ -22,6 +22,8 @@ public interface EvidenciaRepository
     boolean existsByContribuicao_IdAndExcluidaEmIsNull(
             Integer idContribuicao);
 
+    boolean existsByContribuicao_IdAndIdNotAndExcluidaEmIsNull(Integer idContribuicao, Integer id);
+
     List<Evidencia> findByContribuicao_ExcluidaEmIsNull();
 
     Optional<Evidencia> findByIdAndContribuicao_ExcluidaEmIsNull(Integer id);
