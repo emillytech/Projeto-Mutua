@@ -1,6 +1,8 @@
 
 package com.mutua.backend.controller;
 
+import com.mutua.backend.dto.UsuarioAtualizacaoRequest;
+import com.mutua.backend.dto.UsuarioPublico;
 import com.mutua.backend.model.Usuario;
 import com.mutua.backend.service.UsuarioService;
 import org.springframework.http.HttpStatus;
@@ -21,28 +23,28 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<Usuario> listarTodos() {
-        return usuarioService.listarTodos();
+    public List<UsuarioPublico> listarTodos() {
+        return usuarioService.listarTodos().stream().map(UsuarioPublico::new).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Usuario cadastrar(@Valid @RequestBody Usuario usuario) {
-        return usuarioService.cadastrar(usuario);
+    public UsuarioPublico cadastrar(@Valid @RequestBody Usuario usuario) {
+        return new UsuarioPublico(usuarioService.cadastrar(usuario));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> buscarPorId(@PathVariable Integer id) {
-        return ResponseEntity.of(usuarioService.buscarPorId(id));
+    public ResponseEntity<UsuarioPublico> buscarPorId(@PathVariable Integer id) {
+        return ResponseEntity.of(usuarioService.buscarPorId(id).map(UsuarioPublico::new));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> atualizar(
+    public ResponseEntity<UsuarioPublico> atualizar(
             @PathVariable Integer id,
             @RequestParam Integer idUsuario,
-            @Valid @RequestBody Usuario dados) {
+            @Valid @RequestBody UsuarioAtualizacaoRequest dados) {
 
         return ResponseEntity.of(
-                usuarioService.atualizar(id, dados, idUsuario));
+                usuarioService.atualizar(id, dados, idUsuario).map(UsuarioPublico::new));
     }
 }

@@ -5,13 +5,13 @@ import { api, useAcao, useDados } from '../api'
 import { Feedback, Formulario } from '../components/Acoes'
 import perfilCadastro from '../assets/mutua/perfil-cadastro.webp'
 
-const camposIdentificacao = [
-    { nome: 'nome', rotulo: 'Nome', maxLength: 100, required: true },
-    { nome: 'email', rotulo: 'E-mail', type: 'email', maxLength: 150, required: true }
-]
+const campoNome = { nome: 'nome', rotulo: 'Nome', maxLength: 100, required: true }
+const campoEmail = { nome: 'email', rotulo: 'E-mail', type: 'email', maxLength: 150 }
+const camposIdentificacao = [campoNome, { ...campoEmail, required: true }]
 
 const camposPerfil = [
-    ...camposIdentificacao,
+    campoNome,
+    { ...campoEmail, rotulo: 'Novo e-mail (opcional)' },
     { nome: 'tituloProfissional', rotulo: 'Título profissional', maxLength: 100 },
     { nome: 'bio', rotulo: 'Biografia', longo: true, maxLength: 500 },
     { nome: 'areaInteresse', rotulo: 'Área de interesse', maxLength: 100 },
@@ -205,7 +205,7 @@ function PerfilSelecionado({ idUsuario, onSalvar }) {
             {[
                 ['Sobre mim', ['bio']],
                 ['Habilidades e interesses', ['areaInteresse', 'habilidades']],
-                ['Informações do perfil', ['nome', 'email', 'cidade', 'estado']]
+                ['Informações do perfil', ['nome', 'cidade', 'estado']]
             ].map(([titulo, nomes]) => <section key={titulo} className="painel">
                 <h3>{titulo}</h3>
                 <dl>

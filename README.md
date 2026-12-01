@@ -155,7 +155,8 @@ A primeira versão será um protótipo acadêmico, desenvolvido com foco no func
 
 Entre suas limitações estão:
 
-- Utilização de identidades de demonstração, sem autenticação real.
+- O seletor de identidades de demonstração usa um ID informado pelo cliente e não comprova quem opera o perfil. Use apenas dados fictícios nesse ambiente.
+- As respostas públicas de usuários omitem o e-mail. Em **Meu perfil**, o campo **Novo e-mail (opcional)** começa vazio. Deixá-lo em branco preserva o e-mail cadastrado.
 - Confirmações entre participantes sem certificação independente.
 - Evidências cadastradas por links, sem upload de arquivos.
 - Experience Card inicialmente disponível apenas dentro da aplicação.
