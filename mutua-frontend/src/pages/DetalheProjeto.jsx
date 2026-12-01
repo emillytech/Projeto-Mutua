@@ -8,7 +8,7 @@ import Contribuicao from '../components/Contribuicao'
 import Etiqueta from '../components/Etiqueta'
 import TarefasProjeto from '../components/TarefasProjeto'
 import FormularioProjeto from '../components/FormularioProjeto'
-import { salvarProjeto, statusProjeto } from '../projetos'
+import { caminhoProjetos, salvarProjeto, statusProjeto } from '../projetos'
 import { estadosParticipacao } from '../participacoes'
 
 const camposPapel = [
@@ -22,7 +22,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
     const { hash } = useLocation()
     const [parametros] = useSearchParams()
     const { dados, erro, recarregar } = useDados([
-        'projetos/' + id, 'participacoes', 'pessoas/nomes', 'contribuicoes', 'evidencias', 'validacoes'
+        caminhoProjetos(usuarioSelecionado, id), 'participacoes', 'pessoas/nomes', 'contribuicoes', 'evidencias', 'validacoes'
     ])
     const acao = useAcao(recarregar)
     useEffect(() => {

@@ -156,6 +156,7 @@ A primeira versão será um protótipo acadêmico, desenvolvido com foco no func
 Entre suas limitações estão:
 
 - O seletor de identidades de demonstração usa um ID informado pelo cliente e não comprova quem opera o perfil. Use apenas dados fictícios nesse ambiente.
+- Projetos em rascunho ficam fora das consultas públicas. Com a identidade de demonstração selecionada, a API inclui rascunhos cujo criador corresponde ao `idSolicitante` enviado pelo cliente.
 - As respostas públicas de usuários omitem o e-mail. Em **Meu perfil**, o campo **Novo e-mail (opcional)** começa vazio. Deixá-lo em branco preserva o e-mail cadastrado.
 - Confirmações entre participantes sem certificação independente.
 - Evidências cadastradas por links, sem upload de arquivos.

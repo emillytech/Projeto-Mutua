@@ -22,12 +22,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -42,6 +44,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,6 +59,7 @@ import static org.junit.jupiter.api.Assertions.*;
 })
 class EscritasProjetoMySqlTests {
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ObjectMapper json;
     @Autowired private PlatformTransactionManager transacoes;
     @Autowired private ContribuicaoService contribuicoes;
     @Autowired private EvidenciaService evidencias;
@@ -265,6 +269,88 @@ class EscritasProjetoMySqlTests {
         var vinculos = jdbc.queryForList(
                 "SELECT status FROM PARTICIPACAO WHERE idPROJETO = 10 AND idUSUARIO = 3", String.class);
         assertEquals(projetoAtivo ? List.of("ACEITA") : List.of(), vinculos);
+    }
+
+    @Test
+    void consultasPublicasEOsDoSolicitanteRespeitamVisibilidade() throws Exception {
+        jdbc.update("""
+                INSERT INTO PROJETO(id, idUSUARIO, titulo, descricao, contexto, status) VALUES
+                (11, 1, 'Rascunho do criador', 'Descrição', 'ACADEMICO', 'RASCUNHO'),
+                (12, 2, 'Projeto concluído', 'Descrição', 'ACADEMICO', 'CONCLUIDO'),
+                (13, 2, 'Rascunho do colaborador', 'Descrição', 'ACADEMICO', 'RASCUNHO')
+                """);
+
+        try (var cliente = HttpClient.newHttpClient()) {
+            assertEquals(Set.of(10, 12), listarIdsDeProjetos(cliente, ""));
+            assertEquals(Set.of(10, 11, 12), listarIdsDeProjetos(cliente, "?idSolicitante=1"));
+            assertEquals(Set.of(10, 12, 13), listarIdsDeProjetos(cliente, "?idSolicitante=2"));
+
+            assertEquals(200, consultarProjeto(cliente, 10, "").statusCode());
+            assertEquals(200, consultarProjeto(cliente, 12, "").statusCode());
+            assertEquals(404, consultarProjeto(cliente, 11, "").statusCode());
+            assertEquals(404, consultarProjeto(cliente, 11, "?idSolicitante=2").statusCode());
+            assertEquals(404, consultarProjeto(cliente, 13, "?idSolicitante=1").statusCode());
+            assertEquals(200, consultarProjeto(cliente, 11, "?idSolicitante=1").statusCode());
+            assertEquals(200, consultarProjeto(cliente, 13, "?idSolicitante=2").statusCode());
+        }
+    }
+
+    @Test
+    void criadorCriaEditaEPublicaRascunhoSemExporConteudoAntes() throws Exception {
+        try (var cliente = HttpClient.newHttpClient()) {
+            var criacao = chamadaProjeto(cliente, "POST", "/projetos", """
+                    {"idUsuario":1,"titulo":"Rascunho de teste","descricao":"Descrição inicial",
+                     "contexto":"ACADEMICO","status":"RASCUNHO"}
+                    """);
+            assertEquals(201, criacao.statusCode());
+            int id = json.readTree(criacao.body()).get("id").asInt();
+            assertEquals(1, jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM PARTICIPACAO WHERE idPROJETO = ? AND idUSUARIO = 1 AND status = 'ACEITA'",
+                    Integer.class, id));
+            assertEquals(404, consultarProjeto(cliente, id, "").statusCode());
+
+            var editado = chamadaProjeto(cliente, "PUT", "/projetos/" + id + "?idUsuario=1", """
+                    {"titulo":"Projeto editado","descricao":"Descrição editada","contexto":"ACADEMICO","status":"RASCUNHO"}
+                    """);
+            assertEquals(200, editado.statusCode());
+            var detalheCriador = consultarProjeto(cliente, id, "?idSolicitante=1");
+            assertEquals(200, detalheCriador.statusCode());
+            assertEquals("Projeto editado", json.readTree(detalheCriador.body()).get("titulo").asText());
+            assertFalse(listarIdsDeProjetos(cliente, "").contains(id));
+
+            var publicado = chamadaProjeto(cliente, "PUT", "/projetos/" + id + "?idUsuario=1", """
+                    {"titulo":"Projeto editado","descricao":"Descrição editada","contexto":"ACADEMICO","status":"EM_ANDAMENTO"}
+                    """);
+            assertEquals(200, publicado.statusCode());
+            assertTrue(listarIdsDeProjetos(cliente, "").contains(id));
+            var detalhePublico = consultarProjeto(cliente, id, "");
+            assertEquals(200, detalhePublico.statusCode());
+            assertEquals("Projeto editado", json.readTree(detalhePublico.body()).get("titulo").asText());
+        }
+    }
+
+    private Set<Integer> listarIdsDeProjetos(HttpClient cliente, String consulta) throws Exception {
+        var resposta = chamadaProjeto(cliente, "GET", "/projetos" + consulta, null);
+        assertEquals(200, resposta.statusCode());
+        return json.readTree(resposta.body()).findValues("id").stream().map(item -> item.asInt())
+                .collect(Collectors.toSet());
+    }
+
+    private HttpResponse<String> consultarProjeto(HttpClient cliente, int id, String consulta) throws Exception {
+        return chamadaProjeto(cliente, "GET", "/projetos/" + id + consulta, null);
+    }
+
+    private HttpResponse<String> chamadaProjeto(HttpClient cliente, String metodo, String caminho, String corpo)
+            throws Exception {
+        var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho))
+                .timeout(Duration.ofSeconds(15));
+        if (corpo == null) {
+            requisicao.GET();
+        } else {
+            requisicao.header("Content-Type", "application/json")
+                    .method(metodo, HttpRequest.BodyPublishers.ofString(corpo));
+        }
+        return cliente.send(requisicao.build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private ParticipacaoResponse prepararConvite() {

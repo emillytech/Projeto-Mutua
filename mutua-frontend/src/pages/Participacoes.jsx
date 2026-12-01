@@ -5,9 +5,10 @@ import Etiqueta from '../components/Etiqueta'
 import { Feedback } from '../components/Acoes'
 
 import { estadosParticipacao } from '../participacoes'
+import { caminhoProjetos } from '../projetos'
 
 export default function Participacoes({ usuarioSelecionado }) {
-    const { dados, erro, recarregar } = useDados(['participacoes', 'projetos'])
+    const { dados, erro, recarregar } = useDados(['participacoes', caminhoProjetos(usuarioSelecionado)])
     const acao = useAcao(recarregar)
     const [participacoes = [], projetos = []] = dados ?? []
     const minhas = participacoes.filter((item) => item.idUsuario === usuarioSelecionado)

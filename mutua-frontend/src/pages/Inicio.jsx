@@ -2,6 +2,7 @@ import { CenaMutua } from '../components/ArteMutua'
 import { Link } from 'react-router'
 import EntradaMutua from '../components/EntradaMutua'
 import { useDados } from '../api'
+import { caminhoProjetos } from '../projetos'
 import {
     aguardaConfirmacao, candidaturasDe, documentadas, estadosCandidatura,
     estadosTarefa, projetoVisitavel, tarefasDe
@@ -13,7 +14,7 @@ export default function Inicio({ usuarioSelecionado }) {
 
 function Painel({ usuario }) {
     const consulta = useDados([
-        'projetos', 'participacoes', 'contribuicoes', 'validacoes', 'evidencias',
+        caminhoProjetos(usuario), 'participacoes', 'contribuicoes', 'validacoes', 'evidencias',
         'pessoas/' + usuario, candidaturasDe(usuario)
     ])
     if (consulta.erro) return <section>

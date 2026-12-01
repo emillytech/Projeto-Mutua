@@ -23,13 +23,14 @@ public class ProjetoController {
     }
 
     @GetMapping
-    public List<ProjetoResponse> listarTodos() {
-        return projetoService.listarTodos();
+    public List<ProjetoResponse> listarVisiveis(@RequestParam(required = false) Integer idSolicitante) {
+        return projetoService.listarVisiveis(idSolicitante);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjetoResponse> buscarPorId(@PathVariable Integer id) {
-        return ResponseEntity.of(projetoService.buscarPorId(id));
+    public ResponseEntity<ProjetoResponse> buscarPorId(
+            @PathVariable Integer id, @RequestParam(required = false) Integer idSolicitante) {
+        return ResponseEntity.of(projetoService.buscarVisivel(id, idSolicitante));
     }
 
     @PutMapping("/{id}")

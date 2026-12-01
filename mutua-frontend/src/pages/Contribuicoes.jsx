@@ -1,6 +1,7 @@
 import { Cabecalho } from '../components/Composicao'
 import { Link, useSearchParams } from 'react-router'
 import { useDados, useAcao } from '../api'
+import { caminhoProjetos } from '../projetos'
 import { Feedback } from '../components/Acoes'
 import Contribuicao, { NovaContribuicao } from '../components/Contribuicao'
 
@@ -8,7 +9,7 @@ export default function Contribuicoes({ usuarioSelecionado }) {
     const [params] = useSearchParams()
     const filtro = Number(params.get('projeto'))
     const { dados, erro, recarregar } = useDados([
-        'contribuicoes', 'participacoes', 'projetos', 'evidencias', 'validacoes', 'pessoas/nomes'
+        'contribuicoes', 'participacoes', caminhoProjetos(usuarioSelecionado), 'evidencias', 'validacoes', 'pessoas/nomes'
     ])
     const acao = useAcao(recarregar)
     const [contribuicoes = [], participacoes = [], projetos = [], evidencias = [], validacoes = [], usuarios = []] = dados ?? []

@@ -49,16 +49,16 @@ public class ProjetoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProjetoResponse> listarTodos() {
-        return projetoRepository.findAll()
+    public List<ProjetoResponse> listarVisiveis(Integer idSolicitante) {
+        return projetoRepository.listarVisiveis(idSolicitante)
                 .stream()
                 .map(this::converterParaResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public Optional<ProjetoResponse> buscarPorId(Integer id) {
-        return projetoRepository.findById(id)
+    public Optional<ProjetoResponse> buscarVisivel(Integer id, Integer idSolicitante) {
+        return projetoRepository.buscarVisivel(id, idSolicitante)
                 .map(this::converterParaResponse);
     }
 

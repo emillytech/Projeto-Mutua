@@ -9,8 +9,7 @@ import { useDados, useAcao } from '../api'
 import { Feedback } from '../components/Acoes'
 import Etiqueta from '../components/Etiqueta'
 import FormularioProjeto from '../components/FormularioProjeto'
-import { projetoVisitavel } from '../colaboracao'
-import { statusProjeto } from '../projetos'
+import { caminhoProjetos, statusProjeto } from '../projetos'
 import { useState } from 'react'
 
 const capasProjetos = [capa1, capa2, capa3, capa4, capa5]
@@ -21,26 +20,21 @@ function capaDoProjeto(id) {
 }
 
 export default function Projetos({ usuarioSelecionado }) {
-    const { dados, erro } = useDados(usuarioSelecionado ? ['projetos', 'participacoes'] : ['projetos'])
     const navegar = useNavigate()
     const acao = useAcao((projeto) => navegar('/projetos/' + projeto.id))
     const [abaProjetos, setAbaProjetos] = useState('meus')
     const [filtroComunidade, setFiltroComunidade] = useState('todos')
+    const exibindoComunidade = !usuarioSelecionado || abaProjetos === 'comunidade'
+    const caminho = caminhoProjetos(exibindoComunidade ? null : usuarioSelecionado)
+    const { dados, erro } = useDados(usuarioSelecionado ? [caminho, 'participacoes'] : [caminho])
     const [projetos, participacoes] = dados ?? []
     const meus = new Set(participacoes?.filter((item) =>
         item.idUsuario === usuarioSelecionado && item.status === 'ACEITA').map((item) => item.idProjeto))
-
-    const exibindoComunidade =
-        !usuarioSelecionado || abaProjetos === 'comunidade'
 
     const visiveis = projetos?.filter(projeto => {
         if (!exibindoComunidade) {
             return projeto.idUsuario === usuarioSelecionado ||
                 meus.has(projeto.id)
-        }
-
-        if (!projetoVisitavel(projeto)) {
-            return false
         }
 
         if (filtroComunidade === 'andamento') {

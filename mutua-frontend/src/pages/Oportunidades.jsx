@@ -3,6 +3,7 @@ import { Cabecalho, EstadoVazio } from '../components/Composicao'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, useAcao, useDados } from '../api'
+import { caminhoProjetos } from '../projetos'
 import { estadosCandidatura as situacoes, candidaturasDe as caminhoMinhas } from '../colaboracao'
 import Etiqueta from '../components/Etiqueta'
 import { Feedback, Formulario } from '../components/Acoes'
@@ -269,7 +270,7 @@ export function GerenciarVagas({ usuario }) {
 
 function VagasProjeto({ id, usuario }) {
     const caminho = 'oportunidades/projetos/' + id + identidade(usuario)
-    const consulta = useDados(['projetos/' + id, caminho])
+    const consulta = useDados([caminhoProjetos(usuario, id), caminho])
     const acao = useAcao(consulta.recarregar)
     const [selecao, selecionarVaga] = useState(null)
     const [projeto, vagas] = consulta.dados ?? []
