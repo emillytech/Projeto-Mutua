@@ -279,6 +279,15 @@
     background: var(--laranja);
 }
 
+.acoes-projetos > .acao-convites,
+.acoes-projetos > .acao-convites:is(:hover, :focus-visible, :active) {
+    color: var(--tinta);
+}
+
+.acoes-projetos > .acao-convites:is(:hover, :focus-visible, :active) {
+    background: var(--laranja-claro);
+}
+
 .acoes-projetos summary {
     color: var(--tinta);
     background: var(--amarelo);

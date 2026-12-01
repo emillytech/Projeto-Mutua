@@ -72,7 +72,7 @@ export default function Projetos({ usuarioSelecionado }) {
                 <Feedback acao={acao} />
             </details>}
             <Link className="acao secundaria" to="/explorar">Explorar oportunidades</Link>
-            {usuarioSelecionado && <Link className="acao secundaria" to="/participacoes">Convites e participações</Link>}
+            {usuarioSelecionado && <Link className="acao secundaria acao-convites" to="/participacoes">Convites e participações</Link>}
         </div>
 
         {usuarioSelecionado && (

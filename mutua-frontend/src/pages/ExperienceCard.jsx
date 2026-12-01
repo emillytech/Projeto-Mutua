@@ -8,6 +8,7 @@ function Cartao({ id }) {
     const [participacao, setParticipacao] = useState(null)
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState('')
+    const [tentativa, setTentativa] = useState(0)
     const [projeto, setProjeto] = useState(null)
     const [contribuicoes, setContribuicoes] = useState([])
     const [evidencias, setEvidencias] = useState([])
@@ -140,9 +141,9 @@ function Cartao({ id }) {
 
             })
 
-            .catch((erro) => {
-                if (erro.name !== 'AbortError') {
-                    setErro('Erro ao carregar a participação.')
+            .catch(() => {
+                if (!controller.signal.aborted) {
+                    setErro('Não foi possível carregar o Experience Card agora.')
                 }
             })
             .finally(() => {
@@ -154,7 +155,7 @@ function Cartao({ id }) {
         return () => {
             controller.abort()
         }
-    }, [id])
+    }, [id, tentativa])
 
     const entregas = contribuicoes.filter((item) => item.situacao === 'SUBMETIDA')
     const nome = (id) => usuarios.find((usuario) => usuario.id === id)?.nome
@@ -163,8 +164,11 @@ function Cartao({ id }) {
     return <section className="experience-card">
         <Link to="/experiencias">← Voltar para minhas experiências</Link>
         <h2>Experience Card</h2>
-        {carregando && <p role="status">Carregando participação...</p>}
-        {erro && <p role="alert">{erro}</p>}
+        {carregando && <p role="status">Carregando Experience Card...</p>}
+        {erro && <>
+            <p role="alert">{erro}</p>
+            <button type="button" onClick={() => setTentativa((atual) => atual + 1)}>Tentar novamente</button>
+        </>}
         {!carregando && !erro && !participacao &&
             <p className="aviso">Experience Card indisponível para esta participação.</p>}
 

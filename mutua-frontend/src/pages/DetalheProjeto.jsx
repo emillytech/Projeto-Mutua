@@ -9,7 +9,7 @@ import Etiqueta from '../components/Etiqueta'
 import TarefasProjeto from '../components/TarefasProjeto'
 import FormularioProjeto from '../components/FormularioProjeto'
 import { caminhoProjetos, salvarProjeto, statusProjeto } from '../projetos'
-import { estadosParticipacao } from '../participacoes'
+import { conviteRespondivel, estadosParticipacao } from '../participacoes'
 
 const camposPapel = [
     { nome: 'papel', rotulo: 'Papel', maxLength: 100 },
@@ -82,11 +82,18 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
             }}>{ativo ? 'Concluir projeto' : 'Ativar projeto'}</button>}
             {equipe.every((item) => item.idUsuario === projeto.idUsuario) &&
                 !contribuicoes.some((item) => equipe.some((pessoa) => pessoa.id === item.idParticipacao)) &&
-                <button className="acao-risco" disabled={acao.ocupado} onClick={() => {
-                    if (window.confirm('Excluir este projeto?')) acao.executar(
-                        () => api('projetos/' + projeto.id + '?idUsuario=' + usuarioSelecionado, 'DELETE'),
-                        'Projeto excluído.', () => navegar('/projetos'))
-                }}>Excluir projeto</button>}
+                <div>
+                    <p id="condicoes-exclusao-projeto">
+                        A exclusão depende da verificação de participantes, contribuições, tarefas e vagas, inclusive encerradas.
+                    </p>
+                    <button type="button" className="acao-risco" disabled={acao.ocupado}
+                        aria-describedby="condicoes-exclusao-projeto" onClick={() => {
+                            if (window.confirm('Solicitar a exclusão deste projeto?')) acao.executar(
+                                () => api('projetos/' + projeto.id + '?idUsuario=' + usuarioSelecionado, 'DELETE'),
+                                'Projeto excluído.', () => navegar('/projetos'),
+                                'O projeto não pode ser excluído porque tem vínculos registrados. Confira a equipe, as contribuições, as tarefas e as vagas, inclusive as encerradas.')
+                        }}>Excluir projeto</button>
+                </div>}
         </>}
         <div className="workspace-projeto">
         <aside className="workspace-equipe" aria-label="Equipe e informações">
@@ -106,7 +113,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
                     <h4><Link to={'/pessoas/' + item.idUsuario}>{nome(item.idUsuario)}</Link></h4>
                     <p>{item.papel} · <Etiqueta estado={item.status}>{estadosParticipacao[item.status] ?? item.status}</Etiqueta></p>
                     <p>{item.descricaoPapel}</p>
-                    {item.id === minha?.id && item.status === 'PENDENTE' &&
+                    {item.id === minha?.id && conviteRespondivel(item, projeto) &&
                         <Link to="/participacoes">Responder ao convite</Link>}
                     {item.id === minha?.id && item.status === 'ACEITA' && projetoVisitavel(projeto) &&
                         <Link to={'/experiencias/' + item.id}>Ver Experience Card</Link>}

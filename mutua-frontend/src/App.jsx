@@ -15,54 +15,36 @@ import ExperienceCard from './pages/ExperienceCard'
 import Experiencias from './pages/Experiencias'
 import Inicio from './pages/Inicio'
 import { Explorar, DetalheOportunidade, MinhasCandidaturas, GerenciarVagas } from './pages/Oportunidades'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 function App() {
   const identidade = useIdentidadeDemo()
   const { usuarioSelecionado, atualizarUsuario } = identidade
   const [menuAberto, setMenuAberto] = useState(false)
+  const botaoMenu = useRef(null)
+
+  function fecharMenu() {
+    setMenuAberto(false)
+    if (menuAberto && botaoMenu.current?.getClientRects().length) botaoMenu.current.focus()
+  }
 
   return (
-    <div className="mutua-app">
+    <div className="mutua-app" onKeyDown={(evento) => {
+      if (evento.key === 'Escape' && menuAberto && botaoMenu.current?.getClientRects().length) {
+        evento.preventDefault()
+        fecharMenu()
+      }
+    }}>
       <a className="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
       <header className="mutua-header">
         <div className="barra-mutua">
           <h1><Link to="/" className="marca-mutua">Mútua</Link></h1>
 
-          <nav
-            id="menu-principal"
-            className={`menu-principal ${menuAberto ? 'aberto' : ''}`}
-            aria-label="Menu principal"
-          >
-            <NavLink to="/" end onClick={() => setMenuAberto(false)}>
-              Início
-            </NavLink>
-
-            <NavLink to="/explorar" onClick={() => setMenuAberto(false)}>
-              Explorar
-            </NavLink>
-
-            <NavLink to="/pessoas" onClick={() => setMenuAberto(false)}>
-              Pessoas
-            </NavLink>
-
-            <NavLink to="/projetos" onClick={() => setMenuAberto(false)}>
-              Projetos
-            </NavLink>
-
-            <NavLink to="/experiencias" onClick={() => setMenuAberto(false)}>
-              Minhas experiências
-            </NavLink>
-
-            <NavLink to="/perfil" onClick={() => setMenuAberto(false)}>
-              Meu perfil
-            </NavLink>
-          </nav>
-
           <button
             type="button"
             className="menu-mobile"
+            ref={botaoMenu}
             aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={menuAberto}
             aria-controls="menu-principal"
@@ -73,6 +55,35 @@ function App() {
             </span>
           </button>
 
+          <nav
+            id="menu-principal"
+            className={`menu-principal ${menuAberto ? 'aberto' : ''}`}
+            aria-label="Menu principal"
+          >
+            <NavLink to="/" end onClick={fecharMenu}>
+              Início
+            </NavLink>
+
+            <NavLink to="/explorar" onClick={fecharMenu}>
+              Explorar
+            </NavLink>
+
+            <NavLink to="/pessoas" onClick={fecharMenu}>
+              Pessoas
+            </NavLink>
+
+            <NavLink to="/projetos" onClick={fecharMenu}>
+              Projetos
+            </NavLink>
+
+            <NavLink to="/experiencias" onClick={fecharMenu}>
+              Minhas experiências
+            </NavLink>
+
+            <NavLink to="/perfil" onClick={fecharMenu}>
+              Meu perfil
+            </NavLink>
+          </nav>
 
           {!identidade.restaurando && usuarioSelecionado === null && (
             <Link

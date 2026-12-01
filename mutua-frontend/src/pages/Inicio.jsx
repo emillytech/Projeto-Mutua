@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import EntradaMutua from '../components/EntradaMutua'
 import { useDados } from '../api'
 import { caminhoProjetos } from '../projetos'
+import { conviteRespondivel } from '../participacoes'
 import {
     aguardaConfirmacao, candidaturasDe, documentadas, estadosCandidatura,
     estadosTarefa, projetoVisitavel, tarefasDe
@@ -29,7 +30,8 @@ function Painel({ usuario }) {
     const projetosAceitos = new Set(aceitas.map((item) => item.idProjeto))
     const ativos = projetos.filter((item) => item.status === 'EM_ANDAMENTO' && projetosAceitos.has(item.id))
     const criados = projetos.filter((item) => item.idUsuario === usuario)
-    const convites = minhas.filter((item) => item.status === 'PENDENTE')
+    const convites = minhas.filter((item) => conviteRespondivel(item,
+        projetos.find((projeto) => projeto.id === item.idProjeto)))
     const pendentes = candidaturas.filter((item) => item.situacao === 'PENDENTE')
     const decisoes = candidaturas.filter((item) => item.situacao !== 'PENDENTE' && item.situacao !== 'CANCELADA')
     const elegiveis = new Set(perfil.experiencias.map((item) => item.idParticipacao))
@@ -45,7 +47,7 @@ function Painel({ usuario }) {
         participacoesAtivas.has(item.idParticipacao) && !comEvidencia.has(item.id)).length
     const acoes = [
         { destino: '/contribuicoes', titulo: 'Rascunhos sem evidência', quantidade: semEvidencia, somentePendencias: true },
-        { destino: '/participacoes', titulo: 'Convites pendentes', quantidade: convites.length },
+        { destino: '/participacoes', titulo: 'Convites para responder', quantidade: convites.length },
         { destino: '/candidaturas', titulo: 'Candidaturas pendentes', quantidade: pendentes.length },
         { destino: '/contribuicoes', titulo: 'Contribuições aguardando confirmação', quantidade: aguardando.length },
         { destino: '/experiencias', titulo: 'Experiências documentadas', quantidade: experiencias.size, consulta: true }
@@ -146,7 +148,7 @@ function Painel({ usuario }) {
                                 <span className="atalho-cabecalho">
                                     <span className="atalho-icone" aria-hidden="true">
                                         {({
-                                            'Convites pendentes': '✉',
+                                            'Convites para responder': '✉',
                                             'Candidaturas pendentes': '➤',
                                             'Contribuições aguardando confirmação': '◷',
                                             'Experiências documentadas': '★'

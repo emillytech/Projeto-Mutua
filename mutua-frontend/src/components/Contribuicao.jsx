@@ -49,6 +49,7 @@ export default function Contribuicao({ item, autor, projeto, usuario, evidencias
     const propria = idUsuario === autor.idUsuario
     const podeEditar = propria && autor.status === 'ACEITA' && projeto.status === 'EM_ANDAMENTO'
     const submetida = item.situacao === 'SUBMETIDA'
+    const manterUltimaEvidencia = submetida && evidencias.length === 1
     const atuais = validacoesAtuais(item, validacoes)
     const podeConfirmar = submetida && usuario.aceito && !propria &&
         !atuais.some((validacao) => validacao.idUsuario === idUsuario)
@@ -90,8 +91,10 @@ export default function Contribuicao({ item, autor, projeto, usuario, evidencias
                     <FormularioEvidencia evidencia={evidencia} acao={acao} onSalvar={(dados) => acao.executar(
                         () => api('evidencias/' + evidencia.id + identidade, 'PUT', dados), 'Evidência atualizada.')} />
                 </details>
-                <button disabled={acao.ocupado} onClick={() => excluir('evidencias/' + evidencia.id,
-                    'Excluir esta evidência?', 'Evidência excluída.')}>Excluir evidência</button>
+                {manterUltimaEvidencia
+                    ? <p>Adicione outra evidência antes de excluir esta. Uma contribuição submetida precisa manter pelo menos uma evidência ativa.</p>
+                    : <button disabled={acao.ocupado} onClick={() => excluir('evidencias/' + evidencia.id,
+                        'Excluir esta evidência?', 'Evidência excluída.')}>Excluir evidência</button>}
             </>}
         </div>)}
         {podeEditar && <>
