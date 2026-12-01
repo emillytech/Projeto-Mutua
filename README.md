@@ -1,184 +1,168 @@
 # Mútua
-### Conecte talentos. Crie oportunidades.
 
-**Projeto Final | Transforma Futuros**
+**Conecte talentos. Crie oportunidades.**
 
-## Sobre o projeto
+Projeto final individual do programa Transforma Futuros, desenvolvido por **Emily Lopes**.
 
-O **Mútua** é uma plataforma voltada à documentação de experiências práticas desenvolvidas em projetos colaborativos.
+Quem está começando ou mudando de carreira costuma reunir experiências em projetos acadêmicos, bootcamps, hackathons e iniciativas independentes. As entregas ficam espalhadas em repositórios, documentos e outras ferramentas, o que dificulta mostrar a contribuição de cada pessoa. Quem tem pouco acesso a redes profissionais enfrenta uma barreira adicional para dar visibilidade a esse trabalho.
 
-A proposta é permitir que pessoas em início ou transição de carreira registrem seus projetos, contribuições individuais e evidências do trabalho realizado, construindo um histórico profissional mais organizado, transparente e contextualizado.
+A Mútua reúne projetos, oportunidades de colaboração, contribuições e evidências em uma plataforma. O **Experience Card** apresenta o papel da pessoa, suas contribuições e as confirmações da equipe. A proposta se relaciona ao **ODS 8** (Trabalho Decente e Crescimento Econômico) por apoiar a apresentação de experiências profissionais, e ao **ODS 10** (Redução das Desigualdades) por criar outra forma de dar visibilidade a experiências de quem tem pouco histórico formal ou acesso limitado a redes de contatos.
 
-**Nosso propósito é simples: não apenas mostrar em quais projetos uma pessoa participou, mas mostrar o que ela fez neles.**
+## Funcionalidades
 
-## O problema
+| Módulo | O que o MVP oferece |
+| --- | --- |
+| Pessoas e perfis | Cadastro, consulta de perfis e edição do perfil selecionado, com habilidades e áreas de interesse. |
+| Projetos | Criação, consulta, edição, publicação, conclusão e exclusão condicionada à ausência de vínculos históricos. |
+| Participações | Convites, aceite, recusa, edição de papel e remoção com preservação do histórico quando aplicável. |
+| Oportunidades | Publicação e encerramento de vagas, candidatura, decisão do criador e cancelamento pelo candidato. |
+| Tarefas | Cadastro, edição, exclusão, atribuição a participante aceito, atualização de estado e vínculo com contribuição. |
+| Contribuições e evidências | Criação, consulta, edição e exclusão lógica. Submissão de contribuições com evidências por link. |
+| Validações e experiências | Confirmação de contribuições por outros integrantes, revogação, controle de revisões e Experience Card. |
 
-Pessoas em início ou transição de carreira frequentemente desenvolvem experiências em projetos acadêmicos, bootcamps, hackathons e iniciativas independentes.
+Os três CRUDs demonstrados na Sprint 2 foram **projeto**, **contribuição** e **evidência**. A exclusão de usuários está desabilitada no MVP.
 
-Entretanto, participar de um projeto não significa conseguir demonstrar claramente quais foram suas responsabilidades e entregas individuais.
+## Arquitetura
 
-Essas informações podem ficar dispersas entre repositórios, documentos, apresentações e outras ferramentas, dificultando a comunicação da experiência adquirida.
+```mermaid
+flowchart LR
+    UI[React e React Router] -->|HTTP /api| Vite[Proxy do Vite em desenvolvimento]
+    Vite -->|HTTP e JSON| API[Spring Boot]
+    API -->|Spring Data JPA e JDBC| DB[(MySQL)]
+```
 
-## Nossa solução
+| Diretório | Conteúdo |
+| --- | --- |
+| [mutua-frontend/](mutua-frontend/) | Interface React, páginas, componentes e cliente HTTP. |
+| [mutua-backend/](mutua-backend/) | API REST em Java, controllers, services, repositórios, DTOs e testes. |
+| [database/](database/) | Estrutura SQL inicial, extensões de schema e scripts auxiliares. |
+| [docs/](docs/) | Referência da API, relatório de homologação e documentação histórica de escopo. |
 
-O Mútua permitirá:
+## Execução local
 
-- Cadastrar usuários e seus perfis profissionais.
-- Criar e gerenciar projetos colaborativos.
-- Organizar participantes e seus papéis.
-- Registrar contribuições individuais.
-- Associar evidências por meio de links.
-- Confirmar contribuições entre integrantes da equipe.
-- Apresentar experiências por meio de um **Experience Card**.
+### Pré-requisitos
 
-### Validação e controle de revisões
+- Git e **JDK 25**, conforme o [POM](mutua-backend/pom.xml). O Maven Wrapper baixa a distribuição configurada na primeira execução.
+- **Node.js 22.22.0 ou superior** e npm, conforme os requisitos efetivos das dependências no [lockfile](mutua-frontend/package-lock.json).
+- **MySQL Server e cliente MySQL**. O ambiente de homologação utiliza a série 8.4.
+- Portas locais livres: **3306** para o MySQL, **8080** para o backend e **5173** para o Vite.
+- Acesso aos repositórios de dependências do Maven e npm na primeira instalação.
 
-Um dos principais mecanismos do Mútua será a validação de contribuições pelos integrantes do projeto.
+Os comandos a seguir partem da raiz do checkout e usam Windows PowerShell. Use dados fictícios e uma instância local de desenvolvimento. Para ambiente existente, confirme o destino, preserve um backup com restauração validada e consulte as instruções de [migração da v5.3](docs/Mutua_Extensao_v5_3_Etapa_117.md).
 
-Os participantes poderão confirmar contribuições realizadas por outros membros da equipe, respeitando regras que impedem a autovalidação.
+### 1. Preparar o MySQL
 
-O sistema também terá controle de revisões: **quando uma contribuição validada for alterada, as confirmações anteriores deixarão de ser consideradas válidas para a nova versão**.
+Em uma instância nova, abra o cliente MySQL a partir da raiz do repositório com uma conta administradora. O cliente pede a senha localmente.
 
-Esse mecanismo busca preservar a transparência das informações apresentadas.
+```powershell
+mysql --host=localhost --port=3306 --user=root --password
+```
 
-As validações representam confirmações entre participantes, não certificações profissionais ou comprovações independentes de competência.
+Se `mysql.exe` não estiver no `PATH`, chame o executável pelo caminho completo. Ajuste a pasta caso a instalação seja diferente.
 
-### Experience Card
+```powershell
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe' --host=localhost --port=3306 --user=root --password
+```
 
-O **Experience Card** reunirá as principais informações de uma experiência:
+Crie um schema novo. Se `mutua` já existir, pare e confira a instância e a estrutura antes de prosseguir. No console do MySQL, execute os scripts **um por vez** e só avance se a etapa anterior terminar sem erro.
 
-- Projeto e contexto.
-- Participante e papel desempenhado.
-- Contribuições realizadas.
-- Tecnologias utilizadas.
-- Evidências associadas.
-- Confirmações recebidas da equipe.
+```sql
+CREATE DATABASE mutua CHARACTER SET utf8mb4;
+USE mutua;
+SELECT @@hostname, @@port, DATABASE();
 
-Inicialmente, será uma página de visualização dentro da aplicação. O compartilhamento público ficará para versões futuras.
+SOURCE database/mutua_estrutura.sql
+SOURCE database/mutua_v5_3_perfil.sql
+SOURCE database/mutua_v5_4_tarefas.sql
+SOURCE database/mutua_v5_4_oportunidades.sql
 
-**Todas essas funcionalidades fazem parte do MVP planejado e ainda estão em desenvolvimento.**
+SHOW TABLES;
+SHOW COLUMNS FROM USUARIO LIKE 'habilidades';
+```
 
-## Tecnologias utilizadas
+O script de estrutura inclui `USE mutua`. Os scripts de extensão usam o schema selecionado na sessão. Ao final, devem existir nove tabelas e a coluna `USUARIO.habilidades`. O script `mutua_teste.sql` é auxiliar e termina em `ROLLBACK`. O ambiente recém-criado começa sem dados de demonstração persistidos.
 
-### Backend
-- Java
-- Spring Boot
-- Spring Data JPA
-- Maven
-- API REST
+Provisione uma conta local exclusiva para a aplicação. O exemplo usa o nome esperado pelo backend e pede ao MySQL que gere a senha. Guarde-a apenas no ambiente local. Se a conta já existir, verifique a configuração atual e utilize a credencial provisionada.
 
-### Frontend
-- React
-- JavaScript
-- Vite
-- HTML e CSS
+```sql
+CREATE USER 'mutua_app'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
+GRANT SELECT, INSERT, UPDATE, DELETE ON mutua.* TO 'mutua_app'@'localhost';
+```
 
-### Banco de dados
-- MySQL
+### 2. Iniciar o backend
 
-### Ferramentas de desenvolvimento
-- VS Code
-- Git e GitHub
-- Postman
-- brModeloWeb
+Em um terminal PowerShell aberto na raiz do checkout:
 
-## Estrutura do projeto
+```powershell
+Set-Location mutua-backend
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:SERVER_PORT = '8080'
+$senhaMutua = Read-Host 'Senha local do MySQL para a Mútua' -AsSecureString
+try {
+    $env:MUTUA_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $senhaMutua).Password
+    .\mvnw.cmd spring-boot:run
+} finally {
+    Remove-Item Env:MUTUA_DB_PASSWORD -ErrorAction SilentlyContinue
+    $senhaMutua.Dispose()
+}
+```
 
-O repositório está organizado da seguinte forma:
+Em sistemas com shell POSIX, use `sh ./mvnw spring-boot:run` com as mesmas variáveis de ambiente. O padrão em [application.properties](mutua-backend/src/main/resources/application.properties) é `jdbc:mysql://localhost:3306/mutua` com o usuário `mutua_app`. Em uma instalação com outra URL ou outro usuário, use `SPRING_DATASOURCE_URL` e `SPRING_DATASOURCE_USERNAME` naquele terminal. Mantenha `spring.jpa.hibernate.ddl-auto=validate`. Uma falha de validação indica que a estrutura precisa ser conferida antes de iniciar a aplicação.
 
-- **database/** — scripts SQL e verificações do banco de dados.
-- **docs/** — documentação técnica e escopo oficial.
-- **mutua-backend/** — aplicação Java com Spring Boot.
-- **mutua-frontend/** — aplicação React, ainda a desenvolver.
+### 3. Instalar e iniciar o frontend
 
-## Funcionalidades do MVP
+Em outro terminal, partindo da raiz:
 
-O projeto prevê cinco CRUDs principais:
+```powershell
+Set-Location mutua-frontend
+npm.cmd ci
+$env:NODE_OPTIONS = '--dns-result-order=ipv4first'
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
 
-| Módulo | Responsabilidade |
-|---|---|
-| Usuário | Gerenciar perfis profissionais |
-| Projeto | Gerenciar projetos colaborativos |
-| Participação | Relacionar usuários e projetos |
-| Contribuição | Documentar entregas individuais |
-| Evidência | Associar materiais que demonstram as contribuições |
+Abra **http://127.0.0.1:5173**. O cliente React usa `/api` e o [Vite](mutua-frontend/vite.config.js) encaminha as chamadas para `http://localhost:8080`, removendo o prefixo. O ajuste de DNS no terminal do Vite prioriza IPv4, de acordo com o endereço usado para iniciar o backend. Se usar outra porta no Spring Boot, confira se o destino efetivo do proxy aponta para a mesma instância.
 
-Além dos CRUDs, serão implementadas regras específicas de participação, validação e controle de revisões.
+Para verificar a comunicação sem escrever no banco:
 
-O **Experience Card** será a principal visualização do produto.
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8080/usuarios'
+Invoke-RestMethod 'http://127.0.0.1:5173/api/usuarios'
+```
 
-## Status do desenvolvimento
+As duas chamadas devem retornar HTTP 200 e a mesma coleção. Ela pode estar vazia em um schema recém-criado. Para a demonstração, cadastre perfis fictícios pela interface.
 
-### Concluído
+### 4. Verificações e testes
 
-- [x] Definição do problema e da solução.
-- [x] Documentação oficial do escopo v5.2.
-- [x] Modelagem conceitual e lógica do banco de dados.
-- [x] Criação e testes iniciais do banco MySQL.
-- [x] Estrutura inicial do projeto Spring Boot.
-- [x] Configuração das dependências principais.
-- [x] Inicialização do backend e conexão com MySQL.
-- [x] Inicialização do Git e publicação do repositório no GitHub.
+No backend, a partir de `mutua-backend/`:
 
-### Pendente / Em desenvolvimento
+```powershell
+.\mvnw.cmd '-Dtest=RegrasBackendTests,UsuarioHttpTests,ProjetoExclusaoHttpTests' test
+.\mvnw.cmd -DskipTests package
+```
 
-- [ ] CRUD de Usuário.
-- [ ] CRUD de Projeto.
-- [ ] CRUD de Participação.
-- [ ] CRUD de Contribuição.
-- [ ] CRUD de Evidência.
-- [ ] Implementação das regras de validação.
-- [ ] Controle de revisões das contribuições.
-- [ ] Desenvolvimento da interface React.
-- [ ] Integração completa entre frontend e backend.
-- [ ] Experience Card.
-- [ ] Testes de integração e validação do fluxo completo.
-- [ ] Documentação final e preparação da apresentação.
+Essas classes cobrem regras de negócio, contratos HTTP de usuários e exclusão de projetos. Para a compilação do frontend e a análise estática, rode os comandos abaixo em `mutua-frontend/`, após instalar as dependências:
 
-## Objetivos de Desenvolvimento Sustentável
+```powershell
+npm.cmd run build
+npm.cmd run lint
+```
 
-O Mútua está relacionado aos Objetivos de Desenvolvimento Sustentável da ONU.
+O teste `MutuaBackendApplicationTests` carrega o contexto Spring e requer um MySQL com schema válido e conexão configurada. Execute-o apenas com ambiente de teste preparado. A suíte `EscritasProjetoMySqlTests` depende de uma instância **descartável**, possui destino fixo no código e limpa tabelas para montar seus cenários. Consulte a [nota sobre testes de integração](docs/homologacao-sprint-2.md#testes-automatizados-e-reexecução) antes de ativá-la.
 
-**ODS 8 — Trabalho Decente e Crescimento Econômico (principal)**
+## Limitações e cuidados
 
-Busca apoiar a documentação e a apresentação de experiências práticas relevantes para o desenvolvimento profissional e a entrada no mercado de trabalho.
+- O seletor de perfis simula a identidade por IDs enviados pelo cliente. As regras do MVP comparam esses IDs com os registros do banco. O seletor não autentica a pessoa que usa o perfil e a aplicação deve permanecer em ambiente local com dados fictícios.
+- Rascunhos ficam fora das consultas públicas de projetos. As consultas com `idSolicitante` podem incluir os rascunhos daquele criador no fluxo de demonstração.
+- Respostas públicas de usuários omitem o e-mail. No formulário de perfil, deixar **Novo e-mail** em branco preserva o valor cadastrado.
+- Evidências são links. As validações representam confirmações entre integrantes da equipe e o Experience Card é uma página da aplicação.
+- O build do React gera arquivos estáticos. Uma hospedagem precisa configurar o roteamento da SPA e encaminhar `/api` à API. O proxy descrito aqui atende ao servidor de desenvolvimento.
 
-**ODS 10 — Redução das Desigualdades (complementar)**
+## Documentação da entrega
 
-Explora formas adicionais de demonstrar experiências profissionais para pessoas que ainda possuem pouco histórico formal de trabalho.
+- [API REST e regras de negócio](docs/api.md)
+- [Relatório de homologação da Sprint 2](docs/homologacao-sprint-2.md)
+- [Documento de escopo v5.2](docs/Mutua_Documento_Oficial_v5_2.docx) e [adendo v5.3](docs/Mutua_Extensao_v5_3_Etapa_117.md), como referências históricas.
 
-O projeto não promete gerar empregos nem comprovar competências profissionais.
+**Sprint 2:** concluída e homologada no commit `2d0c23b`.
 
-## Limitações do MVP
-
-A primeira versão será um protótipo acadêmico, desenvolvido com foco no funcionamento das regras de negócio e na integração das tecnologias.
-
-Entre suas limitações estão:
-
-- O seletor de identidades de demonstração usa um ID informado pelo cliente e não comprova quem opera o perfil. Use apenas dados fictícios nesse ambiente.
-- Projetos em rascunho ficam fora das consultas públicas. Com a identidade de demonstração selecionada, a API inclui rascunhos cujo criador corresponde ao `idSolicitante` enviado pelo cliente.
-- As respostas públicas de usuários omitem o e-mail. Em **Meu perfil**, o campo **Novo e-mail (opcional)** começa vazio. Deixá-lo em branco preserva o e-mail cadastrado.
-- Confirmações entre participantes sem certificação independente.
-- Evidências cadastradas por links, sem upload de arquivos.
-- Experience Card inicialmente disponível apenas dentro da aplicação.
-- Ausência de integração automática com GitHub ou LinkedIn.
-- Ausência de chat, marketplace, matching e funcionalidades de recrutamento.
-
-Esses recursos poderão ser considerados em evoluções futuras.
-
-## Documentação
-
-O detalhamento completo do projeto está disponível no documento oficial **Mútua — Versão 5.2**, armazenado na pasta `docs/`.
-
-O documento contém a definição do problema, requisitos funcionais, entidades, CRUDs, relacionamentos, regras de negócio, arquitetura, testes e planejamento de desenvolvimento.
-
-## Como executar o projeto
-
-As instruções completas para configurar e executar o backend, o banco de dados e o frontend serão adicionadas conforme a implementação avançar.
-
-## Autoria
-
-**Desenvolvimento:** Emily Lopes  
-**Programa:** Transforma Futuros  
-**Projeto:** Mútua  
-**Status:** Em desenvolvimento
+**Entrega:** 14/12/2026. **Apresentação:** 17/12/2026.
