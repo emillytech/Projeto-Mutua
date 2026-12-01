@@ -145,6 +145,11 @@ public class ParticipacaoService {
             );
         }
 
+        if (!"EM_ANDAMENTO".equals(participacao.getProjeto().getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Somente convites de projetos em andamento podem ser respondidos");
+        }
+
         if (dados.aceitar()) {
             participacao.setStatus("ACEITA");
         } else {

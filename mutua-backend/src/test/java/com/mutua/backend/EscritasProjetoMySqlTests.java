@@ -4,9 +4,16 @@ import com.mutua.backend.dto.ContribuicaoAtualizacaoRequest;
 import com.mutua.backend.dto.ContribuicaoCadastroRequest;
 import com.mutua.backend.dto.EvidenciaAtualizacaoRequest;
 import com.mutua.backend.dto.EvidenciaCadastroRequest;
+import com.mutua.backend.dto.Oportunidades.Inscricao;
+import com.mutua.backend.dto.Oportunidades.Modalidade;
+import com.mutua.backend.dto.Oportunidades.Publicacao;
+import com.mutua.backend.dto.Oportunidades.Situacao;
+import com.mutua.backend.dto.ParticipacaoCadastroRequest;
+import com.mutua.backend.dto.ParticipacaoResponse;
 import com.mutua.backend.dto.ProjetoAtualizacaoRequest;
 import com.mutua.backend.service.ContribuicaoService;
 import com.mutua.backend.service.EvidenciaService;
+import com.mutua.backend.service.OportunidadeService;
 import com.mutua.backend.service.ParticipacaoService;
 import com.mutua.backend.service.ProjetoService;
 import java.net.URI;
@@ -24,6 +31,8 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -52,6 +61,7 @@ class EscritasProjetoMySqlTests {
     @Autowired private EvidenciaService evidencias;
     @Autowired private ParticipacaoService participacoes;
     @Autowired private ProjetoService projetos;
+    @Autowired private OportunidadeService oportunidades;
     @LocalServerPort private int porta;
 
     @BeforeEach
@@ -201,6 +211,81 @@ class EscritasProjetoMySqlTests {
         assertEquals(1, jdbc.queryForObject(
                 "SELECT COUNT(*) FROM EVIDENCIA WHERE idCONTRIBUICAO = 30 AND excluidaEm IS NULL", Integer.class));
         assertEquals(2, contribuicoes.buscarPorId(30).orElseThrow().revisao());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void convitePendentePodeSerRespondidoEmProjetoAtivo(boolean aceitar) throws Exception {
+        var convite = prepararConvite();
+
+        assertEquals(200, responder("/participacoes/" + convite.id() + "/resposta?idSolicitante=3", aceitar));
+
+        var respondido = participacoes.buscarPorId(convite.id()).orElseThrow();
+        assertEquals(aceitar ? "ACEITA" : "RECUSADA", respondido.status());
+        assertEquals(convite.dataConvite(), respondido.dataConvite());
+        assertNotNull(respondido.dataResposta());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void conclusaoConcorrenteBloqueiaRespostaEPreservaConvite(boolean aceitar) throws Exception {
+        var convite = prepararConvite();
+
+        var status = emConcorrencia(
+                () -> projetos.atualizar(10, new ProjetoAtualizacaoRequest(
+                        "Projeto", "Descrição", null, "ACADEMICO", "CONCLUIDO", null, null), 1).orElseThrow(),
+                () -> responder("/participacoes/" + convite.id() + "/resposta?idSolicitante=3", aceitar));
+
+        assertEquals(409, status);
+        assertEquals("PENDENTE", convite.status());
+        assertNull(convite.dataResposta());
+        assertEquals(convite, participacoes.buscarPorId(convite.id()).orElseThrow());
+        assertEquals(3, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM PARTICIPACAO WHERE idPROJETO = 10", Integer.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void aceiteDeCandidaturaMantemRegraDeDisponibilidade(boolean projetoAtivo) throws Exception {
+        cadastrarTerceiroUsuario();
+        var vaga = oportunidades.publicar(10, 1, new Publicacao(
+                "Colaboração", "Descrição", "Java", "Tecnologia", 1, Modalidade.REMOTA, "Condições", false));
+        var candidatura = oportunidades.candidatar(vaga.id(), 3, new Inscricao("Quero colaborar"));
+        if (!projetoAtivo) {
+            projetos.atualizar(10, new ProjetoAtualizacaoRequest(
+                    "Projeto", "Descrição", null, "ACADEMICO", "CONCLUIDO", null, null), 1).orElseThrow();
+        }
+
+        var caminho = "/oportunidades/" + vaga.id() + "/candidaturas/" + candidatura.id()
+                + "/decisao?idSolicitante=1";
+        assertEquals(projetoAtivo ? 204 : 409, responder(caminho, true));
+
+        assertEquals(projetoAtivo ? Situacao.ACEITA : Situacao.PENDENTE,
+                oportunidades.recebidas(vaga.id(), 1).getFirst().situacao());
+        var vinculos = jdbc.queryForList(
+                "SELECT status FROM PARTICIPACAO WHERE idPROJETO = 10 AND idUSUARIO = 3", String.class);
+        assertEquals(projetoAtivo ? List.of("ACEITA") : List.of(), vinculos);
+    }
+
+    private ParticipacaoResponse prepararConvite() {
+        cadastrarTerceiroUsuario();
+        var convite = participacoes.cadastrar(new ParticipacaoCadastroRequest(3, 10, "Colaboração", null), 1);
+        return participacoes.buscarPorId(convite.id()).orElseThrow();
+    }
+
+    private void cadastrarTerceiroUsuario() {
+        jdbc.update("INSERT INTO USUARIO(id, nome, email) VALUES (3, 'Colaborador', 'colaborador@example.test')");
+    }
+
+    private int responder(String caminho, boolean aceitar) throws Exception {
+        var requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho))
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .method("PATCH", HttpRequest.BodyPublishers.ofString("{\"aceitar\":" + aceitar + "}"))
+                .build();
+        try (var cliente = HttpClient.newHttpClient()) {
+            return cliente.send(requisicao, HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
     }
 
     private int excluirEvidencia(int id) throws Exception {
