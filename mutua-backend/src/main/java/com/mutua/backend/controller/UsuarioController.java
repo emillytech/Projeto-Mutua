@@ -45,16 +45,4 @@ public class UsuarioController {
         return ResponseEntity.of(
                 usuarioService.atualizar(id, dados, idUsuario));
     }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
-        boolean excluido = usuarioService.excluir(id);
-
-        if (!excluido) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.noContent().build();
-    }
-
 }

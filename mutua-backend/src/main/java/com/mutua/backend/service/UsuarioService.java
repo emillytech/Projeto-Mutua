@@ -132,31 +132,4 @@ public class UsuarioService {
             return usuarioRepository.save(usuario);
         });
     }
-
-    @Transactional
-    public boolean excluir(Integer id) {
-
-        if (!usuarioRepository.existsById(id)) {
-            return false;
-        }
-
-        // Impede excluir quem criou projetos
-        if (projetoRepository.existsByUsuario_Id(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O usuário possui projetos e não pode ser excluído");
-        }
-
-        // Impede excluir quem participa de projetos
-        if (participacaoRepository.existsByUsuario_Id(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O usuário possui participações e não pode ser excluído");
-        }
-
-        usuarioRepository.deleteById(id);
-
-        return true;
-    }
-
 }
