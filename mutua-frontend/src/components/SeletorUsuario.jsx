@@ -4,7 +4,7 @@ export default function SeletorUsuario({ usuarioSelecionado, selecionar, usuario
         <label htmlFor="usuario-demo">Usuário de demonstração</label>
         <select id="usuario-demo" value={usuarioSelecionado ?? ''} disabled={verificando}
             onChange={(evento) => selecionar(Number(evento.target.value) || null)}>
-            <option value="">Selecione um usuário</option>
+            <option value="">Escolha um perfil</option>
             {usuarios.map((usuario) => <option key={usuario.id} value={usuario.id}>
                 {usuario.nome}
             </option>)}

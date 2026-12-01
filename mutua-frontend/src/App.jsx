@@ -4,6 +4,7 @@ import './IdentidadeIlustrada.css'
 import './ComposicoesMutua.css'
 import { useIdentidadeDemo } from './identidadeDemo'
 import SeletorUsuario from './components/SeletorUsuario'
+import { Cabecalho } from './components/Composicao'
 import Perfil from './pages/Perfil'
 import Pessoas from './pages/Pessoas'
 import PerfilVisitavel from './pages/PerfilVisitavel'
@@ -159,6 +160,13 @@ function App() {
             element={<ExperienceCard />}
           />
 
+          <Route path="*" element={
+            <section className="area-interna">
+              <Cabecalho titulo="Página não encontrada"
+                descricao="Confira o endereço ou volte ao início para continuar." />
+              <Link to="/" className="acao">Voltar ao início</Link>
+            </section>
+          } />
         </Routes>}
       </main>
 

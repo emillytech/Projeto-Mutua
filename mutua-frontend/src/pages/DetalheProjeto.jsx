@@ -8,7 +8,7 @@ import Contribuicao from '../components/Contribuicao'
 import Etiqueta from '../components/Etiqueta'
 import TarefasProjeto from '../components/TarefasProjeto'
 import FormularioProjeto from '../components/FormularioProjeto'
-import { caminhoProjetos, salvarProjeto, statusProjeto } from '../projetos'
+import { caminhoProjetos, salvarProjeto, rotuloContextoProjeto, statusProjeto } from '../projetos'
 import { conviteRespondivel, estadosParticipacao } from '../participacoes'
 
 const camposPapel = [
@@ -55,7 +55,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
             {minha?.status === 'ACEITA' && minha.papel && <p className="papel-projeto">Seu papel · {minha.papel}</p>}
             <p><strong>Descrição:</strong> {projeto.descricao}</p>
             <p><strong>Objetivo:</strong> {projeto.objetivo}</p>
-            <p><strong>Contexto:</strong> {projeto.contexto}</p>
+            <p><strong>Contexto:</strong> {rotuloContextoProjeto(projeto.contexto)}</p>
             <p><Etiqueta estado={projeto.status}>{statusProjeto[projeto.status] ?? projeto.status}</Etiqueta></p>
             <p><strong>Criador:</strong> <Link to={'/pessoas/' + projeto.idUsuario}>{nome(projeto.idUsuario)}</Link></p></div>
             <MiniaturaTema texto={[projeto.titulo, projeto.descricao, projeto.objetivo].join(' ')} />
@@ -134,7 +134,7 @@ export default function DetalheProjeto({ usuarioSelecionado }) {
         </div>
         <section className="workspace-dados" aria-label="Informações do projeto">
             <h3>Informações do projeto</h3>
-            <p><strong>Contexto</strong> {projeto.contexto}</p>
+            <p><strong>Contexto</strong> {rotuloContextoProjeto(projeto.contexto)}</p>
             {projeto.dataInicio && <p><strong>Início</strong> {projeto.dataInicio.split('-').reverse().join('/')}</p>}
             {projeto.dataFim && <p><strong>Término</strong> {projeto.dataFim.split('-').reverse().join('/')}</p>}
         </section>

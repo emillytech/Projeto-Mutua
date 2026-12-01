@@ -11,6 +11,15 @@ export const estadosCandidatura = {
     PENDENTE: 'Pendente', ACEITA: 'Aceita', RECUSADA: 'Recusada', CANCELADA: 'Cancelada'
 }
 
+export const tiposEvidencia = [
+    ['REPOSITORIO', 'Repositório'], ['DEPLOY', 'Deploy'], ['FIGMA', 'Figma'],
+    ['DOCUMENTO', 'Documento'], ['APRESENTACAO', 'Apresentação'], ['VIDEO', 'Vídeo'], ['OUTRO', 'Outro']
+]
+
+export function rotuloTipoEvidencia(tipo) {
+    return tiposEvidencia.find(([valor]) => valor === tipo)?.[1] ?? tipo
+}
+
 export const candidaturasDe = (id) => 'oportunidades/minhas-candidaturas?idSolicitante=' + id
 export const tarefasDe = (projeto, usuario) => 'projetos/' + projeto + '/tarefas?idSolicitante=' + usuario
 

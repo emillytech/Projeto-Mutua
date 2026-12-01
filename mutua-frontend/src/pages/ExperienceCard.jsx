@@ -2,6 +2,8 @@ import { CenaMutua } from '../components/ArteMutua'
 import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import Etiqueta from '../components/Etiqueta'
+import { rotuloTipoEvidencia } from '../colaboracao'
+import { rotuloContextoProjeto } from '../projetos'
 import { validacoesAtuais } from '../validacoes'
 
 function Cartao({ id }) {
@@ -186,7 +188,7 @@ function Cartao({ id }) {
             <div className="card-corpo">
             <aside className="painel card-metadados" aria-label="Contexto profissional">
                 <h3>Sobre a experiência</h3>
-                {projeto?.contexto && <p><strong>Contexto</strong><br />{projeto.contexto}</p>}
+                {projeto?.contexto && <p><strong>Contexto</strong><br />{rotuloContextoProjeto(projeto.contexto)}</p>}
                 {projeto?.objetivo && <p><strong>Objetivo</strong><br />{projeto.objetivo}</p>}
                 {(projeto?.dataInicio || projeto?.dataFim) && <p><strong>Período</strong><br />
                     {formatarData(projeto.dataInicio) || 'Início não informado'} ·{' '}
@@ -216,7 +218,7 @@ function Cartao({ id }) {
                         <section><h5>Evidências</h5>
                         {provas.length ? <ul>{provas.map((prova) => <li key={prova.id}>
                             <a href={prova.url} target="_blank" rel="noopener noreferrer">{prova.titulo}</a>
-                            {' '}({prova.tipo})
+                            {' '}({rotuloTipoEvidencia(prova.tipo)})
                         </li>)}</ul> : <p>Nenhuma evidência registrada para esta contribuição.</p>}
                         </section><section><p className="confirmacoes-card"><strong>Confirmações ativas:</strong> {atuais.length}</p>
                         {validacoes.some((validacao) => validacao.idContribuicao === entrega.id &&

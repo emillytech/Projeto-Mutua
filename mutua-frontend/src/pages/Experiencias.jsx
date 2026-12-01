@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useDados } from '../api'
 import Etiqueta from '../components/Etiqueta'
 import { aguardaConfirmacao, documentadas } from '../colaboracao'
+import { rotuloContextoProjeto } from '../projetos'
 
 function GrupoExperiencias({ titulo, itens, projetos, evidencias, validacoes, semEntregas = false }) {
     if (!itens.length) return null
@@ -14,7 +15,7 @@ function GrupoExperiencias({ titulo, itens, projetos, evidencias, validacoes, se
             return <li key={item.idParticipacao}>
                 {!semEntregas && <MiniaturaTema texto={[item.titulo, projeto?.descricao, ...entregas.map(({ tecnologias }) => tecnologias)].join(' ')} />}
                 <div className="portfolio-contexto"><h5><Link to={'/projetos/' + item.idProjeto}>{item.titulo}</Link></h5>
-                {projeto?.contexto && <p><strong>Contexto</strong> {projeto.contexto}</p>}
+                {projeto?.contexto && <p><strong>Contexto</strong> {rotuloContextoProjeto(projeto.contexto)}</p>}
                 {projeto?.objetivo && <p><strong>Objetivo</strong> {projeto.objetivo}</p>}
                 {item.papel && <p><strong>Papel</strong> {item.papel}</p>}
                 {(projeto?.dataInicio || projeto?.dataFim) && <p><strong>Período</strong>{' '}

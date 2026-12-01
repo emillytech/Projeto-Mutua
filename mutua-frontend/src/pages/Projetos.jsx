@@ -9,7 +9,7 @@ import { useDados, useAcao } from '../api'
 import { Feedback } from '../components/Acoes'
 import Etiqueta from '../components/Etiqueta'
 import FormularioProjeto from '../components/FormularioProjeto'
-import { caminhoProjetos, statusProjeto } from '../projetos'
+import { caminhoProjetos, rotuloContextoProjeto, statusProjeto } from '../projetos'
 import { useState } from 'react'
 
 const capasProjetos = [capa1, capa2, capa3, capa4, capa5]
@@ -159,7 +159,7 @@ export default function Projetos({ usuarioSelecionado }) {
                 <div className="projeto-dados"><h3>{projeto.titulo}</h3>
                     <p><strong>Descrição:</strong> {projeto.descricao}</p>
                 </div><div className="projeto-contexto"><p><strong>Objetivo:</strong> {projeto.objetivo}</p>
-                    <p><strong>Contexto:</strong> {projeto.contexto}</p>
+                    <p><strong>Contexto:</strong> {rotuloContextoProjeto(projeto.contexto)}</p>
 
                     {usuarioSelecionado && (
                         <p>

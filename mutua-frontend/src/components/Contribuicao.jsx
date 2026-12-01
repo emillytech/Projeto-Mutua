@@ -1,5 +1,6 @@
 import Etiqueta from './Etiqueta'
 import { api } from '../api'
+import { rotuloTipoEvidencia, tiposEvidencia } from '../colaboracao'
 import { Formulario } from './Acoes'
 import { validacoesAtuais } from '../validacoes'
 
@@ -9,13 +10,8 @@ const camposContribuicao = [
     { nome: 'tecnologias', rotulo: 'Tecnologias', maxLength: 500 }
 ]
 
-const tipos = [
-    ['REPOSITORIO', 'Repositório'], ['DEPLOY', 'Deploy'], ['FIGMA', 'Figma'],
-    ['DOCUMENTO', 'Documento'], ['APRESENTACAO', 'Apresentação'], ['VIDEO', 'Vídeo'], ['OUTRO', 'Outro']
-]
-
 const camposEvidencia = [
-    { nome: 'tipo', rotulo: 'Tipo de evidência', required: true, opcoes: tipos },
+    { nome: 'tipo', rotulo: 'Tipo de evidência', required: true, opcoes: tiposEvidencia },
     { nome: 'titulo', rotulo: 'Título da evidência', required: true, maxLength: 150 },
     { nome: 'url', rotulo: 'URL da evidência', required: true, type: 'url', pattern: 'https?://.+', maxLength: 1000 },
     { nome: 'descricao', rotulo: 'Descrição da evidência', longo: true, maxLength: 300 }
@@ -37,8 +33,8 @@ export function NovaContribuicao({ participacoes, idUsuario, acao }) {
 }
 
 function FormularioEvidencia({ evidencia, acao, onSalvar }) {
-    const legado = evidencia?.tipo && !tipos.some(([id]) => id === evidencia.tipo)
-    const campos = legado ? [{ ...camposEvidencia[0], opcoes: [...tipos, [evidencia.tipo, evidencia.tipo]] },
+    const legado = evidencia?.tipo && !tiposEvidencia.some(([id]) => id === evidencia.tipo)
+    const campos = legado ? [{ ...camposEvidencia[0], opcoes: [...tiposEvidencia, [evidencia.tipo, evidencia.tipo]] },
         ...camposEvidencia.slice(1)] : camposEvidencia
     return <Formulario campos={campos} valores={evidencia} acao={acao}
         botao={evidencia ? 'Salvar evidência' : 'Cadastrar evidência'} onSalvar={onSalvar} />
@@ -83,7 +79,7 @@ export default function Contribuicao({ item, autor, projeto, usuario, evidencias
         {evidencias.map((evidencia) => <div key={evidencia.id}>
             <p>{/^https?:\/\//i.test(evidencia.url)
                 ? <a href={evidencia.url} target="_blank" rel="noreferrer">{evidencia.titulo}</a> : evidencia.titulo}
-                {' · '}{tipos.find(([id]) => id === evidencia.tipo)?.[1] ?? evidencia.tipo}</p>
+                {' · '}{rotuloTipoEvidencia(evidencia.tipo)}</p>
             {evidencia.descricao && <p>{evidencia.descricao}</p>}
             {podeEditar && <>
                 <details>
