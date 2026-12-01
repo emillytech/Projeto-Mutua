@@ -36,6 +36,11 @@ public class OportunidadeRepository {
                 .query(this::mapearVaga).list();
     }
 
+    public boolean existeVagaNoProjeto(int projeto) {
+        return sql.sql("SELECT EXISTS(SELECT 1 FROM VAGA_PROJETO WHERE idPROJETO = ?)")
+                .param(projeto).query(Boolean.class).single();
+    }
+
     public List<Vaga> vagasDoProjeto(int projeto) {
         return sql.sql(VAGAS + " WHERE v.idPROJETO = ? ORDER BY v.id")
                 .param(projeto).query(this::mapearVaga).list();

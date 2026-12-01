@@ -26,6 +26,11 @@ public class TarefaRepository {
         this.sql = sql;
     }
 
+    public boolean existeNoProjeto(int projeto) {
+        return sql.sql("SELECT EXISTS(SELECT 1 FROM TAREFA WHERE idPROJETO = ?)")
+                .param(projeto).query(Boolean.class).single();
+    }
+
     public List<Tarefa> listar(int projeto) {
         return sql.sql(SELECIONAR + " ORDER BY t.prazo IS NULL, t.prazo, t.id")
                 .param(projeto).query(this::mapear).list();

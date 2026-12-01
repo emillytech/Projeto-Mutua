@@ -30,7 +30,8 @@ class RegrasBackendTests {
     private final ContribuicaoService entregas = new ContribuicaoService(
             contribuicoes, evidencias, bloqueio);
     private final ProjetoService projetoService = new ProjetoService(
-            projetos, usuarios, participacoes, contribuicoes);
+            projetos, usuarios, participacoes, contribuicoes,
+            mock(TarefaRepository.class), mock(OportunidadeRepository.class));
     private final ValidacaoService confirmacoes = new ValidacaoService(
             validacoes, contribuicoes, participacoes, usuarios, bloqueio);
     private final Projeto projeto = new Projeto();

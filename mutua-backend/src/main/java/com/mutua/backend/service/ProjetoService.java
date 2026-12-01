@@ -2,13 +2,16 @@
 package com.mutua.backend.service;
 
 import com.mutua.backend.model.Projeto;
+import com.mutua.backend.repository.OportunidadeRepository;
 import com.mutua.backend.repository.ProjetoRepository;
+import com.mutua.backend.repository.TarefaRepository;
 import com.mutua.backend.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.mutua.backend.dto.ProjetoCadastroRequest;
 import com.mutua.backend.dto.ProjetoResponse;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import com.mutua.backend.dto.ProjetoAtualizacaoRequest;
@@ -26,17 +29,23 @@ public class ProjetoService {
     private final UsuarioRepository usuarioRepository;
     private final ParticipacaoRepository participacaoRepository;
     private final ContribuicaoRepository contribuicaoRepository;
+    private final TarefaRepository tarefaRepository;
+    private final OportunidadeRepository oportunidadeRepository;
 
     public ProjetoService(
             ProjetoRepository projetoRepository,
             UsuarioRepository usuarioRepository,
             ParticipacaoRepository participacaoRepository,
-            ContribuicaoRepository contribuicaoRepository) {
+            ContribuicaoRepository contribuicaoRepository,
+            TarefaRepository tarefaRepository,
+            OportunidadeRepository oportunidadeRepository) {
 
         this.projetoRepository = projetoRepository;
         this.usuarioRepository = usuarioRepository;
         this.participacaoRepository = participacaoRepository;
         this.contribuicaoRepository = contribuicaoRepository;
+        this.tarefaRepository = tarefaRepository;
+        this.oportunidadeRepository = oportunidadeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -83,7 +92,7 @@ public class ProjetoService {
         });
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean excluir(Integer id, Integer idUsuario) {
 
         Projeto projeto = projetoRepository.buscarParaAlteracao(id).orElse(null);
@@ -117,6 +126,11 @@ public class ProjetoService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "O projeto possui contribuições e não pode ser excluído");
+        }
+
+        if (tarefaRepository.existeNoProjeto(id) || oportunidadeRepository.existeVagaNoProjeto(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "O projeto possui tarefas ou vagas e não pode ser excluído");
         }
 
         // Remove o vínculo do criador antes de excluir o projeto
