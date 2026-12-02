@@ -33,6 +33,8 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +42,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,16 +52,25 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@EnabledIfEnvironmentVariable(named = "MUTUA_TESTE_MYSQL_ISOLADO", matches = "1")
+@EnabledIfEnvironmentVariable(named = BancoMySqlDescartavel.ATIVACAO, matches = "1")
+@Execution(ExecutionMode.SAME_THREAD)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.datasource.url=jdbc:mysql://127.0.0.1:43561/mutua_11561",
-        "spring.datasource.username=root",
-        "spring.datasource.password=",
+        "spring.sql.init.mode=never",
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.jpa.show-sql=false",
         "server.address=127.0.0.1"
 })
 class EscritasProjetoMySqlTests {
+    private static class Configuracao {
+        private static final BancoMySqlDescartavel BANCO = BancoMySqlDescartavel.carregar(System::getenv);
+    }
+
+    @DynamicPropertySource
+    static void configurarBanco(DynamicPropertyRegistry registro) {
+        Configuracao.BANCO.configurar(registro);
+    }
+
+
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ObjectMapper json;
     @Autowired private PlatformTransactionManager transacoes;
@@ -70,19 +83,20 @@ class EscritasProjetoMySqlTests {
 
     @BeforeEach
     void prepararBancoDescartavel() {
-        assertEquals("mutua_11561", jdbc.queryForObject("SELECT DATABASE()", String.class));
-        assertEquals(43561, jdbc.queryForObject("SELECT @@port", Integer.class));
-        jdbc.update("DELETE FROM VALIDACAO");
-        jdbc.update("DELETE FROM EVIDENCIA");
-        jdbc.update("DELETE FROM CONTRIBUICAO");
-        jdbc.update("DELETE FROM PARTICIPACAO");
-        jdbc.update("DELETE FROM PROJETO");
-        jdbc.update("DELETE FROM USUARIO");
-        jdbc.update("INSERT INTO USUARIO(id, nome, email) VALUES (1, 'Criador', 'criador@example.test'), (2, 'Autor', 'autor@example.test')");
-        jdbc.update("INSERT INTO PROJETO(id, idUSUARIO, titulo, descricao, contexto, status) VALUES (10, 1, 'Projeto', 'Descrição', 'ACADEMICO', 'EM_ANDAMENTO')");
-        jdbc.update("INSERT INTO PARTICIPACAO(id, idUSUARIO, idPROJETO, status, dataConvite) VALUES (20, 2, 10, 'ACEITA', NOW()), (21, 1, 10, 'ACEITA', NOW())");
-        jdbc.update("INSERT INTO CONTRIBUICAO(id, idPARTICIPACAO, titulo, descricao, situacao, revisao, dataCriacao, dataAtualizacao) VALUES (30, 20, 'Entrega', 'Detalhes', 'SUBMETIDA', 1, NOW(), NOW())");
-        jdbc.update("INSERT INTO EVIDENCIA(id, idCONTRIBUICAO, tipo, titulo, url) VALUES (40, 30, 'LINK', 'Material', 'https://example.test')");
+        new TransactionTemplate(transacoes).executeWithoutResult(status -> {
+            Configuracao.BANCO.verificarSessao(jdbc);
+            jdbc.update("DELETE FROM VALIDACAO");
+            jdbc.update("DELETE FROM EVIDENCIA");
+            jdbc.update("DELETE FROM CONTRIBUICAO");
+            jdbc.update("DELETE FROM PARTICIPACAO");
+            jdbc.update("DELETE FROM PROJETO");
+            jdbc.update("DELETE FROM USUARIO");
+            jdbc.update("INSERT INTO USUARIO(id, nome, email) VALUES (1, 'Criador', 'criador@example.test'), (2, 'Autor', 'autor@example.test')");
+            jdbc.update("INSERT INTO PROJETO(id, idUSUARIO, titulo, descricao, contexto, status) VALUES (10, 1, 'Projeto', 'Descrição', 'ACADEMICO', 'EM_ANDAMENTO')");
+            jdbc.update("INSERT INTO PARTICIPACAO(id, idUSUARIO, idPROJETO, status, dataConvite) VALUES (20, 2, 10, 'ACEITA', NOW()), (21, 1, 10, 'ACEITA', NOW())");
+            jdbc.update("INSERT INTO CONTRIBUICAO(id, idPARTICIPACAO, titulo, descricao, situacao, revisao, dataCriacao, dataAtualizacao) VALUES (30, 20, 'Entrega', 'Detalhes', 'SUBMETIDA', 1, NOW(), NOW())");
+            jdbc.update("INSERT INTO EVIDENCIA(id, idCONTRIBUICAO, tipo, titulo, url) VALUES (40, 30, 'LINK', 'Material', 'https://example.test')");
+        });
     }
 
     @Test
@@ -445,9 +459,9 @@ class EscritasProjetoMySqlTests {
                     SELECT COUNT(*) FROM performance_schema.data_lock_waits espera
                     JOIN performance_schema.data_locks bloqueio
                       ON bloqueio.ENGINE_LOCK_ID = espera.REQUESTING_ENGINE_LOCK_ID
-                    WHERE bloqueio.OBJECT_SCHEMA = 'mutua_11561'
+                    WHERE bloqueio.OBJECT_SCHEMA = ?
                       AND LOWER(bloqueio.OBJECT_NAME) = 'projeto'
-                    """, Integer.class);
+                    """, Integer.class, Configuracao.BANCO.schema());
             if (esperas != null && esperas > 0) return;
             Thread.sleep(20);
         }

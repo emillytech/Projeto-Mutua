@@ -104,4 +104,21 @@ A compilação do frontend foi aprovada na regressão. O lint terminou com três
 
 Classes e condições de execução estão no [diretório de testes do backend](../mutua-backend/src/test/java/com/mutua/backend/). Para rodar as três classes de regras e HTTP sem ativar a integração MySQL, siga o [README](../README.md#4-verificações-e-testes).
 
-`EscritasProjetoMySqlTests` só é habilitada com `MUTUA_TESTE_MYSQL_ISOLADO=1`. Ela aponta para uma instância local de teste com porta e schema específicos, definidos nas anotações da classe, e limpa tabelas durante a preparação. Para reproduzir a suíte, provisione uma instância descartável com a estrutura compatível e confira esse destino antes de habilitá-la. Mantenha a variável desativada nos ambientes de desenvolvimento e homologação com dados que precisam ser preservados.
+### Suíte de escritas em MySQL descartável
+
+`EscritasProjetoMySqlTests` fica desativada por padrão. Ela só executa com `MUTUA_TESTE_MYSQL_ISOLADO=1`, configuração externa completa e verificação da sessão MySQL antes da preparação dos dados. A preparação limpa registros das tabelas da suíte e insere dados fictícios.
+
+Provisione uma instância MySQL nova e descartável em `127.0.0.1:43561`, com `@@port` igual a `43561`. Use um diretório de dados próprio, sem reutilizar volumes, dados ou credenciais de outros ambientes. Crie um schema novo com o nome `mutuatest` seguido de 32 dígitos hexadecimais minúsculos, e instale nele a estrutura e as extensões da aplicação. O script base contém `USE mutua;`. Para preparar a cópia de teste, selecione o schema descartável e omita esse comando da cópia local do script. Os schemas `mutua` e `mutua_homologacao_sprint2` são rejeitados.
+
+Na instância descartável, crie a tabela `MUTUA_TEST_ISOLATION` no schema recém-criado, com uma coluna `token CHAR(36) NOT NULL` e exatamente uma linha. O valor deve ser um UUID novo, distinto de `@@server_uuid`. Provisione uma conta dedicada com nome no formato `mutuatest_<sufixo>`, com sufixo de 1 a 16 letras minúsculas ou dígitos e senha independente. A conta deve ter apenas `SELECT, INSERT, UPDATE, DELETE` no schema de teste e `SELECT` em `performance_schema.data_locks` e `performance_schema.data_lock_waits` para as verificações de concorrência. A conta deve ter grants diretos, sem roles ou opção de delegação. Provisione schema, tabela de controle e conta com a administração da instância descartável, fora da suíte.
+
+| Variável | Valor esperado |
+| --- | --- |
+| `MUTUA_TESTE_MYSQL_ISOLADO` | `1` somente para autorizar esta execução, após provisionar o ambiente. |
+| `MUTUA_TESTE_MYSQL_SCHEMA` | Nome exclusivo do schema descartável. |
+| `MUTUA_TESTE_MYSQL_USUARIO` | Nome da conta dedicada dessa instância. |
+| `MUTUA_TESTE_MYSQL_SENHA` | Senha da conta dedicada, fornecida no ambiente do processo. |
+| `MUTUA_TESTE_MYSQL_UUID` | Valor de `@@server_uuid` lido da instância descartável após o provisionamento. |
+| `MUTUA_TESTE_MYSQL_MARCADOR` | UUID da linha de controle criada para esta execução. |
+
+A suíte confere o schema, porta, UUID da instância, conta efetiva, permissões e marcador dentro da mesma transação da preparação. Erros nessa verificação interrompem o teste antes dos comandos de limpeza. Forneça os parâmetros apenas ao processo de teste e descarte a instância ao terminar. Mantenha a autorização desativada nos ambientes que preservam dados.

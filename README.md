@@ -147,7 +147,7 @@ npm.cmd run build
 npm.cmd run lint
 ```
 
-O teste `MutuaBackendApplicationTests` carrega o contexto Spring e requer um MySQL com schema válido e conexão configurada. Execute-o apenas com ambiente de teste preparado. A suíte `EscritasProjetoMySqlTests` depende de uma instância **descartável**, possui destino fixo no código e limpa tabelas para montar seus cenários. Consulte a [nota sobre testes de integração](docs/homologacao-sprint-2.md#testes-automatizados-e-reexecução) antes de ativá-la.
+O teste `MutuaBackendApplicationTests` carrega o contexto Spring e requer um MySQL com schema válido e conexão configurada. Execute-o apenas com ambiente de teste preparado. A suíte `EscritasProjetoMySqlTests` depende de uma instância **descartável** com schema de uso exclusivo, conta restrita e autorização explícita. Ela limpa tabelas para montar seus cenários após verificar a sessão. Consulte a [nota sobre testes de integração](docs/homologacao-sprint-2.md#testes-automatizados-e-reexecução) antes de ativá-la.
 
 ## Limitações e cuidados
 
