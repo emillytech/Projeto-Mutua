@@ -6,7 +6,7 @@ Projeto final individual do programa Transforma Futuros, desenvolvido por **Emil
 
 Quem está começando ou mudando de carreira costuma reunir experiências em projetos acadêmicos, bootcamps, hackathons e iniciativas independentes. As entregas ficam espalhadas em repositórios, documentos e outras ferramentas, o que dificulta mostrar a contribuição de cada pessoa. Quem tem pouco acesso a redes profissionais enfrenta uma barreira adicional para dar visibilidade a esse trabalho.
 
-A Mútua reúne projetos, oportunidades de colaboração, contribuições e evidências em uma plataforma. O **Experience Card** apresenta o papel da pessoa, suas contribuições e as confirmações da equipe. A proposta se relaciona ao **ODS 8** (Trabalho Decente e Crescimento Econômico) por apoiar a apresentação de experiências profissionais, e ao **ODS 10** (Redução das Desigualdades) por criar outra forma de dar visibilidade a experiências de quem tem pouco histórico formal ou acesso limitado a redes de contatos.
+A Mútua conecta pessoas a projetos e oportunidades de colaboração. Na plataforma, participantes registram suas contribuições e evidências, dando visibilidade ao trabalho e permitindo que a equipe reconheça as entregas. O **Experience Card** apresenta o papel da pessoa, suas contribuições e as confirmações da equipe. A proposta se relaciona ao **ODS 8** (Trabalho Decente e Crescimento Econômico) por apoiar a apresentação de experiências profissionais, e ao **ODS 10** (Redução das Desigualdades) por criar outra forma de dar visibilidade a experiências de quem tem pouco histórico formal ou acesso limitado a redes de contatos.
 
 ## Funcionalidades
 
@@ -160,9 +160,9 @@ O teste `MutuaBackendApplicationTests` carrega o contexto Spring e requer um MyS
 ## Documentação da entrega
 
 - [API REST e regras de negócio](docs/api.md)
-- [Relatório de homologação da Sprint 2](docs/homologacao-sprint-2.md)
+- [Relatório de homologação da Sprint 2 e da rodada integrada final](docs/homologacao-sprint-2.md)
 - [Documento de escopo v5.2](docs/Mutua_Documento_Oficial_v5_2.docx) e [adendo v5.3](docs/Mutua_Extensao_v5_3_Etapa_117.md), como referências históricas.
 
-**Sprint 2:** concluída e homologada no commit `2d0c23b`.
+**Estado da entrega.** A Sprint 2 foi homologada em `2d0c23b`. A rodada funcional integrada de 1º e 2 de dezembro de 2026 validou `bb71d76` em ambiente local. O [relatório de homologação](docs/homologacao-sprint-2.md#homologação-funcional-integrada) apresenta os fluxos, a comparação de dados e os limites dessa verificação. A entrega não inclui uma implantação pública comprovada.
 
 **Entrega:** 14/12/2026. **Apresentação:** 17/12/2026.

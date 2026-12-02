@@ -1,6 +1,6 @@
 # API REST e regras de negócio
 
-Referência da implementação da Sprint 2 (`2d0c23b`). Os caminhos abaixo são relativos à API direta em `http://127.0.0.1:8080`. Pelo Vite, use o prefixo `/api`. Envie corpos JSON com `Content-Type: application/json`.
+Contratos da Sprint 2 conferidos na revisão `bb71d76`. Os caminhos abaixo são relativos à API direta em `http://127.0.0.1:8080` na execução local padrão. Pelo Vite, use o prefixo `/api`. Envie corpos JSON com `Content-Type: application/json`.
 
 Os campos `idUsuario` e `idSolicitante` identificam o perfil selecionado na demonstração. Os serviços aplicam as regras de negócio com esses valores, sem autenticação real. A API deve ser usada localmente com dados fictícios.
 
@@ -36,6 +36,7 @@ Campos de perfil: `tituloProfissional`, `bio`, `areaInteresse`, `habilidades`, `
 | `DELETE /participacoes/{id}?idSolicitante={ator}` | `204`. Remove o convite ou registra a participação como `REMOVIDA`, conforme o histórico. |
 
 - Projetos exigem `titulo`, `descricao`, `contexto` e `status`. `objetivo`, `dataInicio` e `dataFim` são opcionais. Datas usam `AAAA-MM-DD`. Quando ambas são informadas, o término deve ser igual ou posterior ao início.
+- Rótulos legíveis na interface, como **Acadêmico** e **Documento**, mantêm os valores do contrato em JSON, como `ACADEMICO` em `contexto` e `DOCUMENTO` em `tipo` de evidência.
 - O criador recebe uma participação `ACEITA` automaticamente. Só o criador informado pode editar ou excluir o projeto. A atualização permite manter o status ou avançar de `RASCUNHO` para `EM_ANDAMENTO` e depois para `CONCLUIDO`.
 - As consultas públicas retornam projetos `EM_ANDAMENTO` ou `CONCLUIDO`. Um rascunho solicitado por outro perfil ou sem `idSolicitante` retorna `404` no detalhe.
 - A exclusão de projeto retorna `409` se houver outro participante, contribuição (inclusive excluída logicamente), tarefa ou vaga (inclusive encerrada). No caso permitido, o serviço remove a participação automática do criador antes do projeto.

@@ -1,13 +1,13 @@
-# Homologação da Sprint 2
+# Homologação da Sprint 2 e da entrega final
 
 | Item | Registro |
 | --- | --- |
 | Projeto | Mútua, projeto final individual do programa Transforma Futuros |
-| Versão de referência | `2d0c23b`, integrada à branch `feature/v5.4-oportunidades` |
-| Status informado após homologação | Seis correções aprovadas, com compilação do backend e do frontend concluída |
+| Versão de referência da Sprint 2 | `2d0c23b`, integrada à branch `feature/v5.4-oportunidades` |
+| Resultado da Sprint 2 | Seis correções aprovadas, com compilação do backend e do frontend concluída |
 | Entrega e apresentação | 14/12/2026 e 17/12/2026, respectivamente |
 
-## Correções homologadas
+## Correções homologadas na Sprint 2
 
 | Correção | Commit | Critério de homologação | Resultado |
 | --- | --- | --- | --- |
@@ -32,9 +32,65 @@ P08 foi homologada separadamente na execução `HML-P08-233422c831`.
 
 Ao final da execução de P08, as linhas preexistentes das nove tabelas coincidiram com os snapshots, incluindo os registros da execução `HML-2587fda274`.
 
+## Homologação funcional integrada
+
+Resultados fornecidos pela responsável pelo projeto a partir da homologação manual supervisionada de 1º e 2 de dezembro de 2026. A revisão documental conferiu a versão de referência e registrou esses resultados.
+
+### Ambiente local
+
+| Componente | Ambiente utilizado |
+| --- | --- |
+| Frontend | React/Vite, porta `5176` |
+| Backend | Java/Spring Boot, porta `8082` |
+| Banco | MySQL `8.4.11`, schema isolado `mutua_homologacao_sprint2` |
+| Revisão homologada | `bb71d76`, branch `feature/v5.4-oportunidades` |
+
+As portas correspondem ao ambiente da homologação. O [guia de execução local](../README.md#execução-local) mantém a configuração padrão do repositório.
+
+### Fluxos aprovados
+
+| Área | Evidência da homologação manual |
+| --- | --- |
+| Projetos | Criação, privacidade do projeto em `RASCUNHO`, publicação e visibilidade após publicar. |
+| Vagas e participação | Cadastro e visualização de vagas, candidatura, aceitação e participação dos usuários. |
+| Contribuições e evidências | Criação de contribuição, cadastro de evidência e submissão. A interface protegeu a última evidência ativa da contribuição submetida. |
+| Validação | Impedimento de autovalidação, validação por participante autorizado e persistência da validação. |
+| Experience Card | Visualização do cartão e recuperação após a falha temporária descrita abaixo. |
+| Exclusão | Bloqueio de exclusão de projeto com vaga observado na interface, com os registros preservados. |
+
+### Tratamento de erros e escopo da evidência
+
+- **Exclusão de projeto com vaga.** A interface confirmou o bloqueio e os registros foram preservados. O status HTTP `409` não foi conferido diretamente no DevTools nesta rodada. A evidência de `409` das homologações anteriores permanece registrada na respectiva seção.
+- **Experience Card.** A recuperação após uma falha HTTP `503` simulada foi aprovada. Após retirar a simulação, a nova tentativa carregou o cartão usando o backend real.
+
+### Comparação antes e depois pela API
+
+| Entidade | Antes | Depois | Novos | Removidos | Alterados |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Usuários | 7 | 7 | 0 | 0 | 0 |
+| Projetos | 7 | 9 | 2 | 0 | 0 |
+| Participações | 11 | 15 | 4 | 0 | 0 |
+| Contribuições | 4 | 5 | 1 | 0 | 0 |
+| Evidências | 3 | 4 | 1 | 0 | 0 |
+| **Total nas cinco coleções** | **32** | **40** | **8** | **0** | **0** |
+
+Nenhum registro preexistente das cinco coleções comparadas foi removido ou alterado. O resumo informado cita nove registros novos, mas os valores fornecidos por entidade somam oito. A persistência da validação foi comprovada no fluxo funcional, e as validações não integram esta comparação. A origem da diferença de um registro permanece sem comprovação.
+
+O alcance desta verificação são as cinco coleções retornadas pela API. Ela não constitui auditoria completa das nove tabelas do MySQL, nem reaproveita a evidência de snapshots da rodada anterior.
+
+### Outras rodadas de teste e limitações
+
+| Rodada | Escopo |
+| --- | --- |
+| Regressão automatizada anterior | Os 43 testes de backend descritos na seção [Testes automatizados e reexecução](#testes-automatizados-e-reexecução) pertencem à regressão anterior. |
+| Auditoria visual | A auditoria partiu de `0e94c18`. A auditoria e as verificações dos ajustes de interface usaram navegador, API simulada e dados sintéticos. |
+| Homologação funcional integrada | Os resultados desta seção vieram da execução manual supervisionada de `bb71d76` em 1º e 2 de dezembro, com frontend, backend e banco locais. |
+
+O ambiente de demonstração usa um seletor de usuários, sem autenticação real. Os testes desta rodada foram locais. Uma implantação pública ou um ambiente de produção não foram comprovados.
+
 ## Testes automatizados e reexecução
 
-Na regressão automatizada anterior à integração, os relatórios Surefire registraram **43 testes de backend**, com zero falhas, erros ou casos ignorados. As homologações locais realizadas após a integração têm seus resultados registrados na seção anterior. Os 43 testes se distribuem assim:
+Na regressão automatizada anterior à integração, os relatórios Surefire registraram **43 testes de backend**, com zero falhas, erros ou casos ignorados. As homologações locais realizadas após a integração têm seus resultados registrados nas seções correspondentes. Os 43 testes se distribuem assim:
 
 | Classe | Casos | Cobertura |
 | --- | ---: | --- |
