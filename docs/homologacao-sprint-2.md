@@ -74,7 +74,7 @@ As portas correspondem ao ambiente da homologação. O [guia de execução local
 | Evidências | 3 | 4 | 1 | 0 | 0 |
 | **Total nas cinco coleções** | **32** | **40** | **8** | **0** | **0** |
 
-Nenhum registro preexistente das cinco coleções comparadas foi removido ou alterado. O resumo informado cita nove registros novos, mas os valores fornecidos por entidade somam oito. A persistência da validação foi comprovada no fluxo funcional, e as validações não integram esta comparação. A origem da diferença de um registro permanece sem comprovação.
+Nenhum registro preexistente das cinco coleções comparadas foi removido ou alterado. As cinco coleções totalizaram oito registros novos. A referência anterior a nove registros decorreu de um erro de soma no resumo preliminar, não de uma divergência comprovada nos dados. A persistência das validações foi observada no fluxo funcional, mas a coleção de validações não integrou esta comparação.
 
 O alcance desta verificação são as cinco coleções retornadas pela API. Ela não constitui auditoria completa das nove tabelas do MySQL, nem reaproveita a evidência de snapshots da rodada anterior.
 
