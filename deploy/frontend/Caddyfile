@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https off
+}
+
+http://:{$PORT} {
+	route {
+		@semTLS not header X-Forwarded-Proto https
+		respond @semTLS 426
+
+		basic_auth bcrypt "Mutua - avaliacao" {
+			{$MUTUA_DEMO_USER} {$MUTUA_DEMO_PASSWORD_HASH}
+		}
+		header Cache-Control "no-store"
+
+		handle_path /api/* {
+			reverse_proxy {$MUTUA_API_UPSTREAM} {
+				header_up -Authorization
+			}
+		}
+		handle /api {
+			respond 404
+		}
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}
