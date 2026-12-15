@@ -1,4 +1,7 @@
 [mysqld]
+# Use a fresh directory because table name handling is fixed at initialization.
+datadir=/var/lib/mysql/avaliacao
+lower_case_table_names=1
 character-set-server=utf8mb4
 collation-server=utf8mb4_0900_ai_ci
 innodb_buffer_pool_size=64M
