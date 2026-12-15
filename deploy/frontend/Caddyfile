@@ -8,26 +8,68 @@ http://:{$PORT} {
 		@semTLS not header X-Forwarded-Proto https
 		respond @semTLS 426
 
-		basic_auth bcrypt "Mutua - avaliacao" {
-			{$MUTUA_DEMO_USER} {$MUTUA_DEMO_PASSWORD_HASH}
+		@demoWrite {
+			path /demo /demo/*
+			not method GET HEAD
 		}
-		header Cache-Control "no-store"
+		header @demoWrite Allow "GET, HEAD"
+		header @demoWrite Cache-Control "no-store"
+		respond @demoWrite `{"detail":"A demonstração é somente leitura. Use o acesso protegido para alterar os dados."}` 405
 
-		handle_path /api/* {
-			reverse_proxy {$MUTUA_API_UPSTREAM} {
-				# Wait for the private backend to wake before returning an error.
-				lb_try_duration 30s
-				lb_try_interval 500ms
-				header_up -Authorization
+		@demoApi path /demo/api /demo/api/*
+		handle @demoApi {
+			route {
+				header Cache-Control "no-store"
+				# Each permitted path corresponds to an audited GET mapping.
+				@demoRead path_regexp demoRead ^/demo/api/((usuarios|pessoas|projetos|participacoes|oportunidades|contribuicoes|evidencias|validacoes)(/[0-9]+)?|pessoas/nomes|projetos/[0-9]+/tarefas|participacoes/[0-9]+/experience-card|oportunidades/(projetos/[0-9]+|minhas-candidaturas|[0-9]+/candidaturas)|validacoes/contribuicao/[0-9]+(/ativas/contagem)?)$
+				handle @demoRead {
+					rewrite * /{re.demoRead.1}
+					reverse_proxy {$MUTUA_API_UPSTREAM} {
+						lb_try_duration 30s
+						lb_try_interval 500ms
+						header_up -Authorization
+						header_up -Cookie
+						header_up -X-HTTP-Method-Override
+						header_up -X-HTTP-Method
+						header_up -X-Method-Override
+						header_up -X-Original-URL
+						header_up -X-Rewrite-URL
+					}
+				}
+				respond 404
 			}
 		}
-		handle /api {
-			respond 404
-		}
-		handle {
-			root * /srv
+		redir /demo /demo/ 308
+		handle_path /demo/* {
+			root * /srv-demo
 			try_files {path} /index.html
 			file_server
+		}
+
+		handle {
+			route {
+				basic_auth bcrypt "Mutua - avaliacao" {
+					{$MUTUA_DEMO_USER} {$MUTUA_DEMO_PASSWORD_HASH}
+				}
+				header Cache-Control "no-store"
+
+				handle_path /api/* {
+					reverse_proxy {$MUTUA_API_UPSTREAM} {
+						# Wait for the private backend to wake before returning an error.
+						lb_try_duration 30s
+						lb_try_interval 500ms
+						header_up -Authorization
+					}
+				}
+				handle /api {
+					respond 404
+				}
+				handle {
+					root * /srv
+					try_files {path} /index.html
+					file_server
+				}
+			}
 		}
 	}
 }
