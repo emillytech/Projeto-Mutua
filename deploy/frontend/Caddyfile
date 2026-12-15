@@ -15,6 +15,9 @@ http://:{$PORT} {
 
 		handle_path /api/* {
 			reverse_proxy {$MUTUA_API_UPSTREAM} {
+				# Wait for the private backend to wake before returning an error.
+				lb_try_duration 30s
+				lb_try_interval 500ms
 				header_up -Authorization
 			}
 		}
